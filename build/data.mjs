@@ -334,7 +334,7 @@ export const PRODUCTS = [
         fits: ['Organisations across multiple locations', 'Head offices that oversee many branches', 'Sites that want minimal hardware investment', 'Teams using existing tablets, PCs and Smart TVs'],
         api: true },
     ],
-    // "Which tier fits": the brief's rows. null = the Basic document does not say: "To be confirmed", never "No"
+    // "Which tier fits": the brief's rows. "—" = not listed in the tier's document (explained by the note), never "No"
     compare: {
       rows: [
         ['Type', ['Hardware', 'On-premises software', 'Cloud']],
@@ -342,10 +342,16 @@ export const PRODUCTS = [
         ['Token issuing', ['Printed token', 'Kiosk, printed, WhatsApp, SMS and virtual queue', 'WhatsApp, SMS and virtual queue']],
         ['Calling', ['Calling pad', 'Desktop and Android apps', 'Browser app']],
         ['Waiting display', ['Seven segment LED', 'Digital display with optional ads and voice', 'Smart TV browser display with optional ads and voice']],
-        ['Multi-branch and head-office reporting', [null, 'Yes, through APIs when branches are online', 'Yes, from one cloud dashboard']],
-        ['HMIS and API integration', [null, 'Yes', 'Yes']],
-        ['Internet', [null, 'Not mandatory for local queue operations', 'Required']],
+        // PENDING_CLIENT_CONFIRMATION: the Basic (first) cell of the three rows below. Worded only from
+        // content/qms/QMS_Basic.docx, which does not answer these directly. Confirm with Rushabhbhai, then update:
+        //   1. Multi-branch and head-office reporting: does Basic offer any, or only each dispenser's own daily reports?
+        //   2. HMIS and API integration: does Basic support either? The document mentions neither.
+        //   3. Internet: does Basic run with no internet at all, including mobile configuration and report download?
+        ['Multi-branch and head-office reporting', ['Daily reports per token dispenser (30 days), downloaded on a mobile browser', 'Yes, through APIs when branches are online', 'Yes, from one cloud dashboard']],
+        ['HMIS and API integration', ['—', 'Yes', 'Yes']],
+        ['Internet', ['Works on local RS485, Wi-Fi or LAN', 'Not mandatory for local queue operations', 'Required']],
       ],
+      note: "— means not listed in the tier's current specification.",
     },
     models: [],
     faq: [],

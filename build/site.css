@@ -1707,7 +1707,7 @@ main > section.section.coend { padding-top: 0; }
   .qcomp__media { height: 150px; }
   .qhw > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
-/* the comparison: words in every cell; "To be confirmed" carries its own icon */
+/* the comparison: words in every cell */
 .dcmp--t { color: var(--ink); }
 /* the open tier's column (bellScript sets .is-current from data-bv-col): Mist fill, an Indigo edge on top of its head */
 .compare--qms .is-current { background: var(--brand-mist); }

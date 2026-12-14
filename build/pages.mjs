@@ -780,16 +780,15 @@ function qmsPage(p) {
 </div></div>
 </section>`;
 
-  // "Which tier fits": null = not stated in the Basic document, shown as "To be confirmed" (never "No").
+  // "Which tier fits": words in every cell; "—" is explained by the note under the table.
   // data-bv-col marks each tier's column: bellScript gives the open tier's cells .is-current (Mist fill, Indigo top
   // edge on the head) and its column head aria-current="true". Without script no column is marked.
-  const cell = (v, k) => v === null
-    ? `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--n">${icon('hourglass')}<span>To be confirmed</span></span></td>`
-    : `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
+  const cell = (v, k) => `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
   const compare = section({ id: 'compare' }, `${head('compare', 'Which tier fits?', 'Compare the three tiers.')}
 <div class="compare compare--bell compare--ncs compare--qms" tabindex="0" role="region" aria-labelledby="compare-h"><table>
 <thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col" data-bv-col="${m.id}"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.short)}</span><span class="cmp-h__name">${esc(m.kind)}</span></a></th>`).join('')}</tr></thead>
-<tbody>${p.compare.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`);
+<tbody>${p.compare.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
+${p.compare.note ? `<p class="compare__note">${esc(p.compare.note)}</p>` : ''}`);
 
   // the script after the comparison, so the first show() already finds the column cells
   const body = `${intro}\n${viewer}\n${compare}\n${bellScript}`;
