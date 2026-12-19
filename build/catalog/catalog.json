@@ -448,5 +448,11 @@
   "h": 478,
   "ground": "clear",
   "source": "Sygnet QMS.pdf p19 (enlarged 2x)"
+ },
+ "qms-console-cut": {
+  "w": 696,
+  "h": 626,
+  "ground": "clear",
+  "source": "Sygnet QMS.pdf p18 (enlarged 2x)"
  }
 }

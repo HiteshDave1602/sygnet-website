@@ -5,7 +5,8 @@ import { mkdirSync, writeFileSync, copyFileSync, readdirSync, statSync, rmSync, 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allPages } from './pages.mjs';
-import { SITE, PRODUCTS, BROCHURE_URL, HIDDEN_INDUSTRIES } from './data.mjs';
+import { HALL_PATH } from './hall.mjs';
+import { SITE, PRODUCTS, BROCHURE_URL, HIDDEN_INDUSTRIES, QMS_REFERENCE_IMAGES } from './data.mjs';
 import { LOGO_FILES } from './brand.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,6 +32,14 @@ copyDir(join(KIT, 'ui'), join(OUT, 'assets', 'ui'), f => f === '_lab' || f.endsW
 copyFileSync(join(ROOT, 'build', 'site.css'), join(OUT, 'assets', 'site.css'));
 copyFileSync(join(ROOT, 'build', 'nav-dropdown.js'), join(OUT, 'assets', 'nav-dropdown.js'));
 copyDir(join(ROOT, 'build', 'fonts'), join(OUT, 'assets', 'fonts'));
+// the Queue Management page's own stylesheet and script (loaded on that page only)
+copyDir(join(ROOT, 'build', 'qms'), join(OUT, 'assets', 'qms'), f => f.endsWith('.json') || (f === 'img' && !QMS_REFERENCE_IMAGES));
+// the Queue Management product page's own stylesheet and script since 2026-12-19 (build/qms-page.mjs)
+copyDir(join(ROOT, 'build', 'qms-page'), join(OUT, 'assets', 'qms-page'));
+// the Queue Management overview page's own stylesheet and script (build/queue.mjs)
+copyDir(join(ROOT, 'build', 'queue'), join(OUT, 'assets', 'queue'));
+// its second layout (build/hall.mjs)
+copyDir(join(ROOT, 'build', 'hall'), join(OUT, 'assets', 'hall'));
 // product shots cropped from the client's catalogs (build/tools/crop_catalog.py)
 copyDir(join(ROOT, 'build', 'catalog'), join(OUT, 'assets', 'catalog'), f => f.endsWith('.json'));
 
@@ -95,6 +104,7 @@ const noBrochure = Object.entries(BROCHURE_URL).filter(([, v]) => !(v || '').tri
 const today = new Date().toISOString().slice(0, 10);
 // hidden industry pages (data.mjs HIDDEN_INDUSTRIES: built and linked from product pages, but in no list) stay out
 const unlisted = new Set(HIDDEN_INDUSTRIES.map(i => `/industries/${i.slug}/`));
+unlisted.add(HALL_PATH);   // the second Queue Management layout is an alternative to choose from, not a page of its own yet
 const urls = pages.filter(([p]) => !p.endsWith('.html') && !unlisted.has(p)).map(([p]) => `  <url><loc>${SITE.domain}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);

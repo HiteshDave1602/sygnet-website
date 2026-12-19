@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { SITE, CATALOG, PRODUCTS, INDUSTRIES, SOLUTIONS, SOLUTION_COUNT, SOLUTION_GROUP_ICONS, SOLUTION_ICONS, LAYERS, DEV, SECURITY, HARDWARE, HW_QUALITIES, ENGINEERING, TIERS, CERTS, CERTS_NOTE, HOSPITALS, COMPANY, HOME, VENDING, LISTED, LISTED_INDUSTRIES, industryLc, productBySlug, industryBySlug } from './data.mjs';
 import { esc, url, btn, demoBtn, brochureBtn, socialLinks, section, head, card, productGrid, productCard, slot, chipSoon, checks, faq, specs, productLinks, industryLinks, WINDOWS, SCENES, ARROW, WA_ICON, icon, shot, eyebrow, brandTile } from './ui.mjs';
 import { page } from './layout.mjs';
+import { qmsPage } from './qms-page.mjs';   // Queue Management page only
+import { QUEUE_PATH, queuePage } from './queue.mjs';   // Queue Management overview page
+import { HALL_PATH, hallPage } from './hall.mjs';      // the same product in a second layout (not linked, noindex)
 
 const spanFor = n => (n % 3 === 0 ? 4 : n % 4 === 0 ? 3 : n === 2 ? 6 : 4);
 // a row of cards whose rows are all full: 5 = 3 + 2, 7 = 4 + 3, else one span for all
@@ -710,91 +713,8 @@ const qPhone = (label, inner) => `<div class="bapp qph" role="img" aria-label="$
 const qWin = (key, title, label, inner, dark = false) => `<div class="win win--${key}${dark ? ' win--dark' : ''}" role="img" aria-label="${esc(label)}">${winBar(title)}<div class="win__body">${inner}</div></div>`;
 
 // ---------------------------------------------------------------- Queue Management System (p.layout 'qms')
-// Rebuilt Dec 2026 from the client's three final documents (content in data.mjs, sources in content/qms/), on the
-// Nurse Call page's structure: centred intro (.bintro), three tier cards above one panel (.bv, bellScript; #basic,
-// #pro, #enterprise; all three panels are in the HTML and stack without script), then "Which tier fits"
-// (.compare--bell) and the closing Request a demo. A panel: tier code, name with its kind chip, tagline, intro and the
-// tier picture; then the components (.qcomp: a Sygnet catalogue picture where one exists, otherwise the logo hexagon
-// with a line icon), key features, how it connects (Enterprise adds its hardware list and commercial line), where it
-// fits (chips), the API line (Pro, Enterprise) and the two buttons. No "Product render" tag (client, 2026-12-04).
-// site.css "queue management page".
-const QHEX = '<svg class="qcomp__hex" viewBox="0 0 104 112" aria-hidden="true"><path d="M52 3 100 30.5v51L52 109 4 81.5v-51z"/><path d="M52 15 89.6 36.6v38.8L52 97 14.4 75.4V36.6z"/></svg>';
-const QKIND = { basic: 'cpu', pro: 'server', enterprise: 'cloud' };
-// the API line under Pro and Enterprise: the Platform page's "Ready for enterprises" section holds third-party
-// integration and open APIs (it has no section named "integrations")
-const QAPI = '/platform/#build';
-function qmsPage(p) {
-  const demo = `/contact/?product=${p.slug}`;
-  const M = p.range;
-
-  const intro = `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
-  <p class="eyebrow">${esc(p.eyebrow)}</p>
-  <h1 id="hero-h">${esc(p.h1)}</h1>
-  <p class="t-lead">${esc(p.lead)}</p>
-  <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
-</div></section>`;
-
-  const part = ([name, img, ic, pts]) => `<li class="qcomp">
-        <span class="qcomp__media${img ? '' : ' qcomp__media--ico'}"${img ? '' : ' aria-hidden="true"'}>${img ? bellImg(img) : `${QHEX}<span class="qcomp__ico">${icon(ic)}</span>`}</span>
-        <h4 class="qcomp__t">${esc(name)}</h4>
-        <ul class="qcomp__pts">${pts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      </li>`;
-  const panel = (m, i) => `<article class="bv__panel${i === 0 ? ' is-active' : ''}" id="${m.id}">
-    <div class="bv__text">
-      <p class="bv__code">${esc(m.code)}</p>
-      <div class="nhead"><h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2><span class="ncap">${icon(QKIND[m.id])}${esc(m.kind)}</span></div>
-      <p class="bv__line">${esc(m.tagline)}</p>
-      <p class="bv__p">${esc(m.intro)}</p>
-    </div>
-    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
-    <div class="nparts qtier">
-      <h3 class="bv__label">Components</h3>
-      ${m.partsNote ? `<p class="qtier__note">${esc(m.partsNote)}</p>` : ''}
-      <ul class="qcomps qcomps--${m.parts.length}">
-      ${m.parts.map(part).join('\n      ')}
-      </ul>
-      <div class="qrow">
-        <div class="qrow__col"><h3 class="bv__label">Key features</h3>${checks(m.features)}
-          ${m.insights ? `<h3 class="bv__label">Performance insights</h3>${checks(m.insights)}` : ''}</div>
-        <div class="qrow__col"><h3 class="bv__label">How it connects</h3>${qPoints(m.connects, 'qconn')}
-          ${m.hardware ? `<h3 class="bv__label">Hardware flexibility</h3><dl class="qhw">${m.hardware.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-          ${m.commercial ? `<h3 class="bv__label">Commercial model</h3><p class="qtier__com">${esc(m.commercial)}</p>` : ''}
-        </div>
-      </div>
-      <h3 class="bv__label">Where it fits</h3>
-      <ul class="qfit">${m.fits.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      ${m.api ? `<p class="qapi">${icon('plug-zap')}<a href="${QAPI}">Integrates with your hospital management system and other software through APIs</a></p>` : ''}
-      <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
-    </div>
-  </article>`;
-  const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
-      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.short)}</span><span class="bv__tcap">${esc(m.tagline)}</span></span></a>`;
-  const viewer = `<section class="section bv-sec" id="tiers" aria-label="The three QMS tiers">
-<div class="wrap"><div class="bv bv--qms" data-bv>
-  <div class="bv__tabs bv__tabs--3" role="tablist" aria-label="Choose a tier" hidden>
-    ${M.map(tab).join('\n    ')}
-  </div>
-  <div class="bv__stage">
-  ${M.map(panel).join('\n  ')}
-  </div>
-</div></div>
-</section>`;
-
-  // "Which tier fits": words in every cell; "—" is explained by the note under the table.
-  // data-bv-col marks each tier's column: bellScript gives the open tier's cells .is-current (Mist fill, Indigo top
-  // edge on the head) and its column head aria-current="true". Without script no column is marked.
-  const cell = (v, k) => `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
-  const compare = section({ id: 'compare' }, `${head('compare', 'Which tier fits?', 'Compare the three tiers.')}
-<div class="compare compare--bell compare--ncs compare--qms" tabindex="0" role="region" aria-labelledby="compare-h"><table>
-<thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col" data-bv-col="${m.id}"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.short)}</span><span class="cmp-h__name">${esc(m.kind)}</span></a></th>`).join('')}</tr></thead>
-<tbody>${p.compare.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
-${p.compare.note ? `<p class="compare__note">${esc(p.compare.note)}</p>` : ''}`);
-
-  // the script after the comparison, so the first show() already finds the column cells
-  const body = `${intro}\n${viewer}\n${compare}\n${bellScript}`;
-  return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
-    close: { h2: 'See Sygnet QMS on your counters', line: 'Tell us how your visitors wait today and we will walk you through the three tiers.', label: 'Request a demo', href: demo } });
-}
+// Rebuilt 2026-12-19: the page lives in build/qms-page.mjs (content from the three client documents, every picture drawn
+// in build/qms-illustrations.mjs, own CSS and script in build/qms-page/).
 
 // ---------------------------------------------------------------- Textile Connect (p.layout 'textile')
 // The School Bell & PA page's structure: centred intro (.bintro), a viewer (.bv) for the four intelligence layers
@@ -1697,6 +1617,7 @@ export function allPages() {
     ['/', home()],
     ['/products/', productsIndex()],
     [url.product(VENDING.slug), vendingIndex()],
+    [QUEUE_PATH, queuePage(bellImg)],
     ...PRODUCTS.map(p => [url.product(p.slug), p.layout === 'ncs' ? ncsPage(p) : p.layout === 'qms' ? qmsPage(p) : p.layout === 'dairy' ? dairyPage(p) : p.layout === 'textile' ? textilePage(p) : p.layout === 'water' ? waterPage(p) : p.layout === 'simple' ? simplePage(p) : p.layout === 'rwc' ? rwcPage(p) : p.layout === 'minimal' ? minimalPage(p) : p.viewer ? bellPage(p) : productPage(p)]),
     ['/industries/', industriesIndex()],
     ...INDUSTRIES.map(i => [url.industry(i.slug), industryPage(i)]),
@@ -1710,5 +1631,6 @@ export function allPages() {
     ['/privacy-policy/', legal('privacy')],
     ['/terms-and-conditions/', legal('terms')],
     ['/404.html', notFound()],
+    [HALL_PATH, hallPage(bellImg)],   // last: the drawings number their gradients in build order, so the other pages keep theirs
   ];
 }

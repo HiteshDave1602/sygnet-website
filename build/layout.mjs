@@ -220,10 +220,12 @@ const prodIndustries = p => !p || !p.industries || !p.industries.length ? '' : `
 <h2 class="pind__h" id="pind-h">Industries</h2><div class="chips">${industryLinks([...p.industries].sort((a, b) => indOrder(a) - indOrder(b)))}</div>
 </div></section>`;
 
-export function page({ path, title, desc, type = 'product', nav, body, moments = [], close, noindex = false, glassNav = false }) {
+export function page({ path, title, desc, type = 'product', nav, body, moments = [], close, noindex = false, glassNav = false, productSlug = '' }) {
   const canonical = SITE.domain + path;
-  const product = BROCHURED.find(p => path === url.product(p.slug));
-  const anyProduct = PRODUCTS.find(p => path === url.product(p.slug));
+  // productSlug: a page about a product at another address (queue.mjs): it gets that product's brochure and industries
+  const own = p => productSlug ? p.slug === productSlug : path === url.product(p.slug);
+  const product = BROCHURED.find(own);
+  const anyProduct = PRODUCTS.find(own);
   const industry = INDUSTRIES.find(i => path === url.industry(i.slug));
   const pick = industry && industry.products && industry.products[0] || '';
   const pre = moments.length ? `<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>

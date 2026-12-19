@@ -18,6 +18,9 @@ Open over http, not by double-clicking the HTML files: pages use root paths (`/a
 |---|---|
 | `build/data.mjs` | All content: products, industries, solutions, platform, partner tiers, contacts |
 | `build/pages.mjs` | Every page's sections |
+| `build/queue.mjs`, `build/queue/` | The Queue Management overview page (`/products/queue-management/`) with its own styles and the working queue demo; tier facts are read from `data.mjs` |
+| `build/qms.mjs`, `build/qms/` | The three-tier page (`/products/queue-management-system/`): templates, its own styles and script, and `img/`, the demo reference pictures of other makers' equipment (Basic and Enterprise only; `python build/tools/prep_qms_reference.py`, sources in `content/qms/reference/`). **Before going live** set `QMS_REFERENCE_IMAGES` to `false` in `build/data.mjs`, or replace them with Sygnet photos |
+| `build/hall.mjs`, `build/hall-scene.mjs`, `build/hall/` | The same product in a second layout (`/products/queue-management-2/`): a drawn waiting hall the page moves through, a matrix of parts, expanding tiers. An alternative to choose from: not linked, noindex, not in the sitemap. One-file copy: `node build/tools/standalone.mjs products/queue-management-2` |
 | `build/layout.mjs` | Shared head (SEO tags), header with mega menus, footer |
 | `build/ui.mjs` | Components and the illustrative product screens |
 | `build/brand.mjs` | Brand colours and art (hexagon tile, background chevrons); copies `build/brand/` logo files to `site/img/brand/` |

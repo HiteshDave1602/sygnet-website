@@ -2,6 +2,12 @@
 // (content/flyers/*.pdf) or the old sygnetconnect.io site. Nothing is invented: where the client has not
 // supplied something (specs, photos, counts) the page shows one marked placeholder instead.
 
+// Queue Management System page, Basic and Enterprise: the reference pictures sent with the brief of 2026-12-16 show OTHER
+// makers' equipment and software (several with their logos). They are on for the demo. Set this to false before the page
+// goes live, or replace them with Sygnet photos: the pictures leave the page and the build, and Sygnet's own renders and
+// the line drawings take their place.
+export const QMS_REFERENCE_IMAGES = true;
+
 export const SITE = {
   brand: 'Sygnet IoT',
   platform: 'Sygnet IoT Connect',
@@ -103,6 +109,7 @@ export const CATALOG = {
   'qms-basic-cut': { alt: 'Sygnet Basic QMS: two red seven segment token displays and the Sygnet calling pad with its keypad', render: true },
   'qms-pro-cut': { alt: 'Sygnet Pro QMS: the Sygnet touchscreen kiosk and the Sygnet calling application on a monitor, listing tokens with call buttons', render: true },
   'qms-ent-cut': { alt: 'Sygnet Enterprise QMS: the cloud dashboard in a browser on a laptop and on a phone, drawn without figures', render: true },
+  'qms-console-cut': { alt: 'Sygnet Pro calling application on a monitor, listing tokens with call buttons', render: true },
   'qms-wad-cut': { alt: 'Sygnet seven segment waiting area display with two rows, each showing a token number and a counter number', render: true },
   'qms-cd-cut': { alt: 'Sygnet seven segment counter display on a desk stand, showing token 128', render: true },
   'qms-kiosk-lg': { alt: 'Sygnet QMS touch kiosk with a Choose Department screen, ticket printer and scanner', render: true },
@@ -227,25 +234,121 @@ export const PRODUCTS = [
     // capability lists, "Key differentiators", the step-by-step virtual queue workflow,
     // "one-time purchase", the pricing schedule and any price. No accreditation mention, no competitor, no client name.
     slug: 'queue-management-system', card: 'qms-kiosk-cut', img: 'qms-family', icon: 'users-round', menu: 'Kiosk, QR and WhatsApp tokens', short: 'Queue Management', name: 'Sygnet QMS Queue Management System', code: 'QMS',
-    tier: 'priority', window: 'qms', industries: ['healthcare', 'banking-finance', 'education', 'building', 'retail', 'smart-city'], layout: 'qms',
+    tier: 'priority', window: 'qms', industries: ['healthcare', 'banking-finance', 'education', 'building'], layout: 'qms',
     one: 'Tokens by kiosk, QR or WhatsApp, with one dashboard for every branch.',
-    title: 'Sygnet QMS: queue management for hospitals, banks and offices',
-    desc: 'Sygnet QMS queue management in three tiers: Basic (seven segment display hardware), Pro (software on an on-premises server) and Enterprise (cloud, in the browser). Token dispensers and kiosks, calling pads and apps, waiting area and counter displays, WhatsApp and SMS tokens, virtual queue and reports.',
+    title: 'Queue management system for hospitals, banks and offices: Sygnet Basic, Pro and Enterprise',
+    desc: 'Sygnet queue management system: token dispensers, calling pads and LED token displays with Basic, or cloud queue management software in the browser with Enterprise. For hospitals, banks and offices.',
     eyebrow: 'Queue Management System · Basic, Pro, Enterprise',
-    h1: 'Queue management for every counter',
-    lead: 'From a single counter to multi-branch enterprises: hardware, on-premises software or cloud.',
+    h1: 'Smarter queues. Better customer experiences.',
+    lead: 'Manage customer flow, reduce waiting confusion, and improve service experiences with intelligent queue management solutions designed for businesses of every size.',
     // the three tiers. id: panel id and URL hash; kind: the chip beside the name; img: the tier picture (cutout_qms.py);
-    // parts: [name, picture or null (hexagon icon), icon, points]; connects: [icon, title, line]
+    // parts: the components, in the order of their numbers on the page. name (label: a shorter one for the showcase),
+    //   img (a real catalogue picture) or art (a line illustration, build/qms.mjs ART), tag (the picture's corner tag),
+    //   line, three facts, and details: [heading, list of lines or of [term, text]] for the "View details" dialog
+    //   (never power supply, operating system requirements or pricing); connects: [icon, title, line]
+    // Basic and Enterprise only (client brief 2026-12-16; Pro keeps its component cards): a part's gallery is
+    //   [picture, caption, alt], picture = 'ref:<file in build/qms/img>' (another maker's equipment, tagged "Reference
+    //   image", left out when QMS_REFERENCE_IMAGES is false), 'cat:<catalogue id>' (Sygnet's own) or 'art' (the part's
+    //   drawing, used when nothing else is left); scene: the 'ref:' picture that replaces the drawing in the showcase.
+    //   models, benefits, power, reports, plans, sectors, places: blocks rendered by build/qms.mjs
     range: [
-      { id: 'basic', code: 'Tier 1', short: 'Basic', name: 'Sygnet Basic QMS', kind: 'Hardware', type: 'Seven segment display based, modular hardware',
+      { id: 'basic', short: 'Basic', name: 'Sygnet Basic QMS', kind: 'Hardware', type: 'Seven segment display based, modular hardware',
         tagline: 'Simple. Reliable. Modular Queue Management.', img: 'qms-basic-cut',
         intro: 'A modular, hardware-based queue management system built around Seven Segment LED Displays, automatic token dispensing and counter calling pads. It runs from a single counter to multiple counters, with wired and wireless communication and easy mobile-based configuration.',
         parts: [
-          ['Token Dispenser', null, 'ticket', ['8-service or 16-service model, with physical service switches', '58 mm (2-inch) thermal receipt printing, automatic cutter', 'Customisable receipt header, footer and messages', 'Wi-Fi configuration from a mobile phone', 'Daily token summary and 30-day reports, downloadable from a mobile browser']],
-          ['Counter Calling Pad', 'qms-callpad', 'keyboard', ['16 × 2 character LCD', '16 physical keys', 'Manual number entry and menu-based settings']],
-          ['Waiting Area Display', 'qms-wad-cut', 'tv', ['WAD-4R: 4 rows × 2.3-inch digits', 'WAD-2R: 2 rows × 2.3-inch digits', 'WAD-1R: 1 row × 4-inch digits', 'Six digits on every model', 'Several four-row displays can be combined for larger counter setups']],
-          ['Counter Display', 'qms-cd-cut', 'hash', ['CD-3D-4: 4-inch, 3 digits, tokens up to 999', 'CD-4D-2.3: 2.3-inch, 4 digits, tokens up to 9999']],
+          { name: 'Token Dispenser', art: 'dispenser', tag: 'Illustration', alt: 'Line illustration of the token dispenser with its service switches and a printed token',
+            line: 'Visitors select a service and take a printed queue token.',
+            facts: ['8-service or 16-service model, with physical service switches', '58 mm (2-inch) thermal receipt printing with automatic cutter', 'Set up from a mobile phone over Wi-Fi'],
+            scene: ['ref:basic/token-dispenser/pedestal-ten-buttons', 'White pedestal token dispenser with ten service buttons and a ticket slot'],
+            gallery: [
+              ['ref:basic/token-dispenser/pedestal-ten-buttons', 'Pedestal unit with service buttons', 'White pedestal token dispenser with ten service buttons and a ticket slot'],
+              ['ref:basic/token-dispenser/floor-stand-ten-buttons', 'Floor-standing unit with service buttons', 'Grey floor-standing token dispenser with ten red service buttons around a ticket slot'],
+              ['ref:basic/token-dispenser/wall-unit-push-buttons', 'Wall-mounted unit', 'Blue and white wall-mounted token dispenser with push buttons, a small display and a paper slot'],
+              ['ref:basic/token-dispenser/thermal-token-printer', 'Printed token', 'Black thermal printer with a printed token that reads 005'],
+              ['art'],
+            ],
+            details: [
+              ['Models', [['8-Service Token Dispenser', 'Up to 8 different services'], ['16-Service Token Dispenser', 'Up to 16 different services']]],
+              ['Features', ['8 or 16 physical service selection switches', '58 mm (2-inch) thermal receipt printing', 'Automatic thermal receipt cutter', 'Automatic token number generation', 'Customisable receipt header and footer', 'Company or organisation name and custom messages printed on receipts']],
+              ['Functions, from a mobile phone over Wi-Fi', ['Configure the organisation name and receipt details', 'Customise receipt messages', 'Modify supported token-related settings', 'View daily token generation summaries', 'Download daily reports for up to 30 days in a mobile browser']],
+            ] },
+          { name: 'Counter Calling Pad', art: 'callpad', tag: 'Illustration',
+            line: 'A universal counter unit for calling and managing tokens.',
+            facts: ['16 × 2 character LCD', '16 physical keys', 'Manual number entry and menu-based settings'],
+            gallery: [
+              ['cat:qms-callpad', 'Sygnet calling pad', 'White Sygnet calling pad with a two-line character LCD and blue keys', 'Product render'],
+              ['ref:basic/calling-pad/desk-keypad', 'Desk keypad', 'Black desk keypad with number keys and a red digit display'],
+              ['ref:basic/calling-pad/wireless-keypad', 'Wireless keypad', 'Black wireless calling keypad with an antenna'],
+            ],
+            details: [
+              ['Hardware', [['Display', '16 × 2 character LCD'], ['Keypad', '16 physical keys'], ['Token entry', 'Manual number entry']]],
+              ['Functions', ['Manual calling: enter and call any required token number', 'Next token: call the next available token from the active queue', 'Sequential calling with the Next function', 'Token forwarding from one counter to another, without a new token', 'Token increment and decrement', 'Token skip', 'Counter close', 'Menu-based access to supported settings and operating functions']],
+            ] },
+          { name: 'Waiting Area Display', img: 'qms-wad-cut', tag: 'Product render',
+            line: 'Seven segment LED digits that show the called tokens for several counters.',
+            facts: ['Four-row, two-row and one-row models', 'Six digits on every model', 'Several four-row displays can be combined for larger counter setups'],
+            gallery: [
+              ['cat:qms-wad-cut', 'Two-row display', 'Two-row segment display with token number and counter number columns', 'Product render'],
+              ['ref:basic/waiting-display/four-row-board-with-keypads', 'Four-row board with its calling keypads', 'Four-row token and room display with four calling keypads wired to it'],
+              ['ref:basic/waiting-display/three-row-board', 'Token board on a waiting room wall', 'Wall-mounted board with three rows of red token numbers and their counters'],
+              ['ref:basic/waiting-display/two-row-board', 'Large-digit two-row board', 'Two-row board with large red LED digits and two calling keypads'],
+            ],
+            details: [
+              ['Models', [['WAD-4R', '4 rows × 2.3-inch digits'], ['WAD-2R', '2 rows × 2.3-inch digits'], ['WAD-1R', '1 row × 4-inch digits']]],
+              ['Features', ['Large, clear seven segment LED digits', 'Multiple counter call display', 'Automatic display updates', 'Scrolling display and configurable counter mapping', 'Suitable for single and multi-counter installations']],
+              ['Functions of the four-row display', ['Fixed counter mapping: four counters are assigned to four rows, and each new call updates its own row', 'Dynamic scrolling: more than four counters share one display, the latest call moves to the first row and earlier calls shift down', 'At most four counters are visible at any given time']],
+            ] },
+          { name: 'Counter Display', art: 'led', tag: 'Illustration',
+            line: 'Shows the currently called token number at each service counter.',
+            facts: ['4-inch, 3-digit model for tokens up to 999', '2.3-inch, 4-digit model for tokens up to 9999', 'Installed at the respective service counter'],
+            gallery: [
+              ['cat:qms-cd-cut', 'Sygnet three-digit counter display', 'Sygnet counter display on a stand, with three red segment digits', 'Product render'],
+              ['ref:basic/counter-display/now-serving-three-digits', 'Now serving display', 'Black display that reads Now serving 002 in red digits'],
+              ['ref:basic/counter-display/four-digit-arch', 'Four-digit counter display', 'Arch-shaped black counter display with four red digits'],
+            ],
+            details: [
+              ['Models', [['CD-3D-4', '4-inch digits, 3 digits'], ['CD-4D-2.3', '2.3-inch digits, 4 digits']]],
+              ['Features', ['CD-3D-4: large digits for better visibility, for token numbers up to 999', 'CD-4D-2.3: four-digit token numbers, up to 9999']],
+              ['Function', ['Clearly indicates the currently called token number at its own counter']],
+            ] },
         ],
+        // the page's presentation blocks (build/qms.mjs): steps: [icon, title, line]; flow: the system diagram, stage by
+        // stage (hub: the server stage; nodes: [icon, label], "|" = line break; bus: how the units communicate)
+        steps: [
+          ['hand', 'Visitor selects a service', 'With a service switch on the token dispenser.'],
+          ['ticket', 'The dispenser prints a token', 'The automatic cutter releases the printed receipt.'],
+          ['keyboard', 'Operator calls the next token', 'From the calling pad at the counter.'],
+          ['tv', 'Waiting area display updates', 'The called token appears automatically.'],
+          ['map-pin', 'Visitor goes to the counter', 'The counter display shows the called token number.'],
+        ],
+        flow: { desc: 'The token dispenser issues the token, the counter calling pad calls it, and the waiting area display and counter displays show it. The units communicate over an RS485 wired loop, Wi-Fi or LAN Ethernet.',
+          stages: [
+            { t: 'Token', nodes: [['ticket', 'Token dispenser']] },
+            { t: 'Calling', nodes: [['keyboard', 'Counter|calling pad']] },
+            { t: 'Display', nodes: [['tv', 'Waiting area|display'], ['hash', 'Counter displays']] },
+          ],
+          bus: [['cable', 'RS485 wired loop'], ['wifi', 'Wi-Fi'], ['network', 'LAN Ethernet']] },
+        // the document's model tables (sections 4 and 5)
+        models: [
+          { t: 'Waiting area displays', x: 'Six digits on every model.', list: [
+            ['WAD-4R', ['ref:basic/waiting-display/four-row-board', 'Four-row token display', 'Four-row display with token numbers and rooms in red digits'], [['Rows', '4'], ['Digit height', '2.3 inch'], ['Digits', '6']]],
+            ['WAD-2R', ['cat:qms-wad-cut', 'Two-row waiting area display', 'Two-row segment display with token number and counter number columns', 'Product render'], [['Rows', '2'], ['Digit height', '2.3 inch'], ['Digits', '6']]],
+            ['WAD-1R', ['ref:basic/waiting-display/one-row-counter-and-token', 'One-row token display', 'One-row display with a counter number and red token digits'], [['Rows', '1'], ['Digit height', '4 inch'], ['Digits', '6']]],
+          ] },
+          { t: 'Counter displays', x: 'The called token number, at its own counter.', list: [
+            ['CD-3D-4', ['cat:qms-cd-cut', 'Sygnet three-digit counter display', 'Sygnet counter display on a stand, with three red segment digits', 'Product render'], [['Digits', '3'], ['Digit height', '4 inch'], ['Token numbers', 'Up to 999']]],
+            ['CD-4D-2.3', ['ref:basic/counter-display/four-digit-arch', 'Four-digit counter display', 'Arch-shaped black counter display with four red digits'], [['Digits', '4'], ['Digit height', '2.3 inch'], ['Token numbers', 'Up to 9999']]],
+          ] },
+        ],
+        benefits: [
+          ['route', 'Organised customer flow', 'Visitors choose a service and wait for their number.'],
+          ['ticket', 'A printed token in hand', 'Numbers are generated and cut automatically.'],
+          ['tv', 'Clear waiting area displays', 'Large LED digits update with every call.'],
+          ['keyboard', 'Easy operator controls', 'Next, skip, forward and close from one pad.'],
+          ['receipt-text', 'Your name on the receipt', 'Set the header, footer and message from a phone.'],
+          ['history', 'Daily reports, 30-day history', 'Download them in a mobile browser.'],
+        ],
+        power: 'The token dispenser and the displays each have their own power supply. The calling pad is powered through the wired system connection, or by its own adapter in a wireless set-up. PoE is not supported.',
         features: [
           'Single-counter and multi-counter queues',
           'Up to 16 services, with automatic token generation and receipt printing',
@@ -262,16 +365,63 @@ export const PRODUCTS = [
           ['network', 'LAN Ethernet', 'Standard wired Ethernet LAN communication.'],
         ],
         fits: ['Hospitals and clinics', 'Banks and financial institutions', 'Government offices', 'Municipal corporations', 'Public service centres', 'Diagnostic laboratories', 'Customer service centres', 'Educational institutions', 'Retail and commercial establishments'] },
-      { id: 'pro', code: 'Tier 2', short: 'Pro', name: 'Sygnet Pro QMS', kind: 'On-premises software', type: 'Software platform on an on-premises server',
+      { id: 'pro', short: 'Pro', name: 'Sygnet Pro QMS', kind: 'On-premises software', type: 'Software platform on an on-premises server',
         tagline: 'Intelligent queue management. Seamless customer experience.', img: 'qms-pro-cut',
         intro: 'A software-based queue management platform on an on-premises server, for hospitals, banks, government offices, laboratories and multi-location enterprises. Regular queue operations run on the local network, without an internet connection.',
         parts: [
-          ['Touchscreen Token Kiosk', 'qms-kiosk-lg', 'tablet', ['8-inch with manual cutter, or 21.5-inch with automatic cutter', '3-inch thermal printer for token printing, wall mount, Android', 'Customisable service names and buttons', 'Multilingual: Hindi, Gujarati, English and others']],
-          ['Calling Applications', null, 'laptop', ['Windows desktop app with a Picture-in-Picture floating window', 'Android app for phones and tablets']],
-          ['Digital Waiting Area Display', null, 'tv', ['Android smart TV or Google TV, Android 11 or later', 'Layouts with or without an advertisement section', 'Latest called token highlighted', 'Multilingual voice announcements']],
-          ['Counter Display', null, 'tablet', ['10-inch Android tablet', 'Shows the counter number and the called token', 'Sygnet-supplied or customer-owned']],
-          ['QMS Server', null, 'server', ['Desktop PC or mini PC', 'All data stored on the local server']],
+          { name: 'Touchscreen Token Kiosk', art: 'kiosk', tag: 'Illustration',
+            line: 'Wall-mounted self-service kiosk in Hindi, Gujarati, English and other supported languages.',
+            facts: ['8-inch with manual cutter, or 21.5-inch with automatic cutter', '3-inch thermal printer', 'Customisable service names and buttons'],
+            details: [
+              ['Models', [['8-inch kiosk', 'Touchscreen, thermal printer, manual cutter, wall mount'], ['21.5-inch kiosk', 'Touchscreen, thermal printer, automatic cutter, wall mount']]],
+              ['Features', ['Thermal token receipt printing in a 3-inch printer configuration', 'Customisable service names, buttons and button labels', 'Multilingual user interface: Hindi, Gujarati, English and other supported languages', 'User-friendly self-service interface']],
+              ['Functions', ['Touchscreen-based service selection', 'Digital token generation', 'Token receipt printing']],
+            ] },
+          { name: 'Calling Applications', img: 'qms-console-cut', tag: 'Illustrative screen',
+            line: 'Software in place of hardware calling pads, for Windows PCs and Android devices.',
+            facts: ['Windows desktop app with a Picture-in-Picture floating window', 'Android app for phones and tablets', 'Manual, next and sequential token calling'],
+            details: [
+              ['Models', [['Desktop calling application', 'Installed on Windows PCs'], ['Android calling application', 'For Android smartphones and tablets']]],
+              ['Features', ['Direct token calling from the computer', 'Picture-in-Picture minimisation: a floating calling window lets operators continue other work on the computer', 'Operators reach their assigned queue operations in both applications']],
+              ['Functions', ['Manual token calling', 'Next token calling and sequential queue operations', 'Token forwarding between counters', 'Entire queue transfer between counters']],
+            ] },
+          { name: 'Digital Waiting Area Display', label: 'Waiting Area Display', art: 'tvAd', tag: 'Illustration', alt: 'Line illustration of a wall-mounted smart TV: an advertisement section on the left and called tokens with their counters on the right',
+            line: 'A smart TV that shows live queue updates and speaks each call.',
+            facts: ['Layouts with or without an advertisement section', 'Latest called token highlighted', 'Multilingual voice announcements'],
+            details: [
+              ['Layouts', [['With advertisement', 'Split screen: advertisement section on the left, queue information on the right'], ['Without advertisement', 'Full-screen queue information']]],
+              ['Features', ['Works on compatible Android Smart TVs', 'Multiple counter token display', 'Latest called token highlighting', 'Live queue updates']],
+              ['Voice announcements', ['Automatic token calling and counter number announcements', 'Configurable announcement language', 'Indian and international languages, subject to compatible voice engine availability']],
+            ] },
+          { name: 'Counter Display', art: 'counterTab', tag: 'Illustration', alt: 'Line illustration of a counter display tablet showing a counter number and a large called token number',
+            line: 'A 10-inch Android tablet at each counter, with the token number in large text.',
+            facts: ['10-inch Android tablet', 'Shows the counter number and the called token', 'Sygnet-supplied or customer-owned'],
+            details: [
+              ['Hardware options', ['Sygnet-supplied 10-inch tablet', 'Touchscreen tablet configuration', 'Customer-owned compatible Android tablets']],
+              ['Display information', ['Counter number', 'Currently called token number, highlighted in large text']],
+            ] },
+          { name: 'QMS Server', art: 'server', tag: 'Illustration', alt: 'Line illustration of a mini PC that runs the QMS server',
+            line: 'The on-premises server that runs the queue, the applications and the reports.',
+            facts: ['Desktop PC or mini PC', 'All operational data stored on the local server', 'Internet not mandatory for local queues'],
+            details: [
+              ['Hardware', ['Desktop PC', 'Mini PC']],
+              ['Functions', ['Centralised queue management and token transaction processing', 'Kiosk, counter, department, branch and user management', 'Operational data storage on the local server', 'Application and display synchronisation']],
+              ['Reports', ['Daily token generation, customer footfall and token calling history', 'Counter-wise, department-wise and branch-wise reports', 'Waiting time, transaction time and turnaround time']],
+            ] },
         ],
+        steps: [
+          ['ticket', 'Visitor takes a token', 'At the touchscreen kiosk, or through WhatsApp, SMS or a virtual queue link or QR code.'],
+          ['laptop', 'Operator calls the next token', 'From the Windows desktop application or the Android application.'],
+          ['volume-2', 'Display and voice announce it', 'The waiting area display highlights the latest called token and announces the token and counter number.'],
+          ['chart-column', 'Reports show the queue', 'Customer footfall, waiting time and transaction time, by counter, department and branch.'],
+        ],
+        flow: { desc: 'Tokens come from the touchscreen kiosk, a printed receipt, WhatsApp, SMS or a virtual queue opened by link or QR code. The on-premises QMS server manages the queue. The calling applications, waiting area display and counter display work with it on the local network. Reports and HMIS and API integration follow.',
+          stages: [
+            { t: 'Token channels', nodes: [['tablet', 'Touchscreen kiosk'], ['receipt-text', 'Printed receipt'], ['message-circle', 'WhatsApp'], ['message-square', 'SMS'], ['qr-code', 'Virtual queue|by link or QR']] },
+            { t: 'On premises', hub: true, nodes: [['server', 'QMS server']] },
+            { t: 'Counters and waiting area', nodes: [['laptop', 'Calling|applications'], ['tv', 'Waiting area|display'], ['tablet', 'Counter display']] },
+            { t: 'Reports and integration', nodes: [['chart-column', 'Reports'], ['plug-zap', 'HMIS and API|integration']] },
+          ] },
         features: [
           'Token channels: kiosk, printed receipt, WhatsApp, SMS and virtual queue',
           'Virtual queue through a shared link or QR code (internet needed for remote tokens)',
@@ -291,22 +441,111 @@ export const PRODUCTS = [
         ],
         connects: [
           ['server', 'Local network', 'Kiosks, calling apps and displays work with the QMS server on your own network.'],
-          ['unplug', 'No internet needed', 'Not mandatory for regular local queue operations.'],
+          ['unplug', 'Internet not mandatory for local queues', 'Regular queue operations run on the local network.'],
           ['globe', 'Internet and APIs', 'For multi-location reporting and remote virtual tokens.'],
         ],
         fits: ['Hospitals and healthcare facilities', 'Banks', 'Government offices', 'Diagnostic laboratories', 'Service centres', 'Multi-location enterprises'],
         api: true },
-      { id: 'enterprise', code: 'Tier 3', short: 'Enterprise', name: 'Sygnet Enterprise QMS', kind: 'Cloud', type: 'Cloud-based, browser access, annual subscription',
+      { id: 'enterprise', short: 'Enterprise', name: 'Sygnet Enterprise QMS', kind: 'Cloud', type: 'Cloud-based, browser access, annual subscription',
         tagline: 'Queue management anywhere, anytime, on any device.', img: 'qms-ent-cut',
         intro: 'A cloud-based queue management platform you open in a web browser, with minimal hardware investment and centralised management across locations. Data is stored in the cloud. It has the same queue management capabilities as Sygnet Pro, without dedicated queue management hardware.',
         partsNote: 'All browser-based, each with its own login.',
         parts: [
-          ['Token Kiosk', null, 'tablet', ['On an Android tablet', 'Needs a compatible web browser and an internet connection', 'WhatsApp and SMS token issuing', 'Optional wall mount']],
-          ['Calling Application', null, 'monitor', ['On a PC or compatible device', 'Counter-specific login', 'Manual, next and sequential calling', 'Token forwarding and queue transfer']],
-          ['Waiting Area Display', null, 'tv', ['On a compatible Smart TV', 'With or without advertisements', 'Multilingual voice announcements', 'No app installation needed']],
-          ['Counter Display', null, 'tablet', ['On a tablet or compatible display', 'Shows the counter number and the called token']],
-          ['Cloud QMS Server and Enterprise Dashboard', null, 'cloud', ['The company admin sees every branch', 'Footfall, tokens, waiting and transaction time', 'Department, counter and branch performance']],
+          { name: 'Token Kiosk', label: 'Browser Kiosk', art: 'browserKiosk', tag: 'Illustration', alt: 'Line illustration of a tablet used as a token kiosk, with service buttons in a web browser',
+            line: 'An Android tablet becomes a self-service token kiosk in the browser.',
+            facts: ['Needs a compatible web browser and an internet connection', 'Tokens issued by WhatsApp and SMS', 'Optional wall mount'],
+            scene: ['ref:enterprise/token-kiosk/tablet-service-list', 'Tablet that lists hospital services to choose from'],
+            gallery: [
+              ['ref:enterprise/token-kiosk/tablet-service-list', 'Service list on a tablet', 'Tablet that lists hospital services to choose from'],
+              ['ref:enterprise/token-kiosk/tablet-floor-stand', 'Android tablet on a floor stand', 'Upright Android tablet mounted on a white floor stand'],
+              ['art'],
+            ],
+            details: [
+              ['Hardware', ['Android tablet', 'Compatible web browser', 'Internet connectivity', 'Optional wall-mount installation']],
+              ['Functions', ['Opens in the browser with its own kiosk user login', 'Visitors select the required service', 'Tokens are generated digitally']],
+              ['Token issuing', ['WhatsApp token issuing', 'SMS token issuing', 'No dedicated thermal printer required']],
+            ] },
+          { name: 'Calling Application', label: 'Browser Calling', art: 'browserCall', tag: 'Illustration', alt: 'Line illustration of a laptop with the calling application open in a web browser',
+            line: 'Counter operators call tokens in the web browser of a PC or compatible device.',
+            facts: ['Counter-specific login for every operator', 'Manual, next and sequential calling', 'Token forwarding and queue transfer'],
+            gallery: [
+              ['ref:enterprise/calling-app/browser-calling-screen', 'Calling screen in a browser', 'Calling screen with the current ticket, the next ticket and buttons for next, no show, transfer and recall'],
+              ['art'],
+            ],
+            details: [
+              ['Features', ['Unique user credentials for every counter operator', 'Counter-specific login that opens the assigned counter automatically', 'Works on a Windows PC or an Android device']],
+              ['Functions', ['Manual token calling', 'Next token calling', 'Sequential queue calling', 'Token forwarding', 'Queue transfer', 'Counter operations']],
+            ] },
+          { name: 'Waiting Area Display', label: 'Smart TV Display', art: 'tvFull', tag: 'Illustration', alt: 'Line illustration of a Smart TV with a full-screen queue display: called tokens and their counters',
+            line: 'The waiting area screen runs in the browser of a compatible Smart TV.',
+            facts: ['With or without an advertisement section', 'Multilingual voice announcements', 'No display application installation needed'],
+            scene: ['ref:enterprise/waiting-display/patient-queue-tv', 'Wall screen that highlights the token now being served beside a list of tokens and counters'],
+            gallery: [
+              ['ref:enterprise/waiting-display/patient-queue-tv', 'Full-screen queue, latest token highlighted', 'Wall screen that highlights the token now being served beside a list of tokens and counters'],
+              ['ref:enterprise/waiting-display/screens-with-advertisement', 'Screens with and without a media section', 'Two ceiling-mounted screens in a bank branch, one with video beside the token numbers'],
+              ['art'],
+            ],
+            details: [
+              ['Layouts', [['With advertisement', 'Advertisement section beside the counter tokens'], ['Without advertisement', 'Full-screen queue display']]],
+              ['Features', ['Multiple counter token display', 'Latest called token highlighting', 'Multilingual voice announcements']],
+              ['Functions', ['Opens in the Smart TV browser with its own waiting display user login', 'No dedicated Android display application is mandatory']],
+            ] },
+          { name: 'Counter Display', art: 'counterTab', tag: 'Illustration', alt: 'Line illustration of a counter display tablet showing a counter number and a large called token number',
+            line: 'A tablet or compatible display at each counter, opened in the browser.',
+            facts: ['On an Android tablet or compatible display', 'Shows the counter number and the called token', 'Own counter display login'],
+            scene: ['ref:enterprise/counter-display/desk-and-ticket-tablet', 'Tablet that shows desk 1 and ticket CS005 in large text'],
+            gallery: [
+              ['ref:enterprise/counter-display/desk-and-ticket-tablet', 'Desk number and called token on a tablet', 'Tablet that shows desk 1 and ticket CS005 in large text'],
+              ['art'],
+            ],
+            details: [
+              ['Features', ['Uses existing compatible hardware', 'Installed at individual service counters']],
+              ['Functions', ['Opens in the browser with its own counter display user login', 'Automatically shows the assigned counter']],
+              ['Display information', ['Counter number', 'Currently called token number']],
+            ] },
+          { name: 'Cloud QMS Server and Enterprise Dashboard', label: 'Cloud Dashboard', img: 'qms-ent-cut', tag: 'Illustrative screen',
+            line: 'One cloud platform and one company admin account for every branch.',
+            facts: ['Branch, department and counter performance', 'Footfall, token generation, waiting and transaction times', 'Data stored in the cloud'],
+            gallery: [
+              ['cat:qms-ent-cut', 'Dashboard on a laptop and a phone', 'Laptop and phone with a dashboard layout: tiles, a trend line and a ring chart', 'Illustrative screen'],
+              ['ref:enterprise/dashboard/queue-dashboard', 'Queue dashboard, sample data', 'Queue dashboard on a tablet with charts of tokens, services and waiting time, filled with sample data'],
+              ['ref:enterprise/dashboard/branch-summary', 'Branch summary, sample data', 'Operations panel with gauges and a table of branches, filled with sample data'],
+              ['ref:enterprise/dashboard/queue-manager-trends', 'Traffic and waiting time trends, sample data', 'Laptop with traffic and waiting time charts, filled with sample data'],
+            ],
+            details: [
+              ['Features', ['Multi-branch, multi-department and multi-service management', 'Counter and user management', 'Token transaction management', 'Cloud-based data storage', 'Centralised reporting and remote access']],
+              ['Head Office functions', ['A Company Admin reaches the complete organisation through a single account', 'Monitor branch-wise operations, and department-wise and counter-wise performance', 'Monitor footfall, token generation, waiting times and transaction times']],
+              ['Reports', ['Daily token generation, customer footfall and token calling history', 'Waiting time, transaction time and turnaround time', 'Counter, department and branch performance']],
+            ] },
         ],
+        steps: [
+          ['tablet', 'Visitor selects a service', 'On the token kiosk, open in the browser of an Android tablet.'],
+          ['message-circle', 'The cloud issues the token', 'The visitor receives it by WhatsApp or SMS.'],
+          ['monitor', 'Operator calls the next token', 'From the calling application, logged in to the assigned counter.'],
+          ['volume-2', 'Smart TV announces it', 'The latest token is highlighted, with multilingual voice announcements.'],
+          ['map-pin', 'Visitor goes to the counter', 'The counter display shows the counter number and the called token.'],
+        ],
+        flow: { desc: 'The browser kiosk, calling application, Smart TV display and counter display connect through the internet to the Sygnet cloud server. The Head Office dashboard reads from the cloud server. HMIS and API integration follow.',
+          stages: [
+            { t: 'In the browser', nodes: [['tablet', 'Browser kiosk'], ['monitor', 'Calling application'], ['tv', 'Smart TV display'], ['tablet', 'Counter display']] },
+            { t: 'Cloud', hub: true, nodes: [['cloud', 'Sygnet cloud|server']] },
+            { t: 'Head Office', nodes: [['layout-dashboard', 'Head Office|dashboard']] },
+            { t: 'Integration', nodes: [['plug-zap', 'HMIS and API|integration']] },
+          ] },
+        // the document's "Reporting & Analytics" list, grouped
+        reports: [
+          ['users', 'Visitors and tokens', ['Daily token generation', 'Customer footfall', 'Token calling history']],
+          ['timer', 'Time', ['Waiting time', 'Transaction time', 'Turnaround time']],
+          ['trending-up', 'Performance', ['Counter performance', 'Department performance', 'Branch performance', 'Consolidated enterprise reports']],
+        ],
+        // the document's subscription slabs; no prices, they are in the client's separate pricing schedule
+        plans: [['Up to 5 counters', 'Small deployment'], ['Up to 10 counters', 'Small or medium deployment'], ['Up to 25 counters', 'Medium deployment'], ['Up to 50 counters', 'Large deployment'], ['100+ counters', 'Enterprise deployment']],
+        places: [
+          ['ref:enterprise/waiting-display/patient-queue-screen', 'Hospitals and clinics', 'Hospital waiting area with a patient queue screen on the wall'],
+          ['ref:industries/bank-lounge', 'Banks and financial institutions', 'Bank lounge with service counters, a queue screen and a visitor checking a phone'],
+          ['ref:industries/service-centre', 'Customer service centres', 'Service centre waiting area with a tall screen that shows the token now being served'],
+        ],
+        sectors: ['Hospitals and clinics', 'Banks and financial institutions', 'Government offices', 'Diagnostic laboratories', 'Educational institutions', 'Retail and commercial businesses'],
         features: [
           'Multi-branch, multi-department and multi-service management',
           'Multiple services per counter',
@@ -342,6 +581,7 @@ export const PRODUCTS = [
         ['Token issuing', ['Printed token', 'Kiosk, printed, WhatsApp, SMS and virtual queue', 'WhatsApp, SMS and virtual queue']],
         ['Calling', ['Calling pad', 'Desktop and Android apps', 'Browser app']],
         ['Waiting display', ['Seven segment LED', 'Digital display with optional ads and voice', 'Smart TV browser display with optional ads and voice']],
+        ['Counter display', ['Seven segment LED', '10-inch Android tablet', 'Android tablet or compatible display, in the browser']],
         // PENDING_CLIENT_CONFIRMATION: the Basic (first) cell of the three rows below. Worded only from
         // content/qms/QMS_Basic.docx, which does not answer these directly. Confirm with Rushabhbhai, then update:
         //   1. Multi-branch and head-office reporting: does Basic offer any, or only each dispenser's own daily reports?
@@ -350,11 +590,24 @@ export const PRODUCTS = [
         ['Multi-branch and head-office reporting', ['Daily reports per token dispenser (30 days), downloaded on a mobile browser', 'Yes, through APIs when branches are online', 'Yes, from one cloud dashboard']],
         ['HMIS and API integration', ['—', 'Yes', 'Yes']],
         ['Internet', ['Works on local RS485, Wi-Fi or LAN', 'Not mandatory for local queue operations', 'Required']],
+        ['Pricing model', ['Hardware purchase', 'One-time purchase', 'Annual subscription, per counter']],
       ],
       note: "— means not listed in the tier's current specification.",
     },
     models: [],
-    faq: [],
+    // answers only from content/qms/QMS_Basic.docx and QMS_Enterprise.docx (the same text as the client's PDFs)
+    faq: [
+      ['What is a queue management system?', 'It organises people who wait for a service. Each visitor takes a token, operators call the tokens in order, and displays show which token goes to which counter.'],
+      ['What is the difference between Basic and Enterprise?', 'Basic is hardware: a token dispenser that prints tokens, calling pads and seven segment LED displays. Enterprise is a cloud platform that opens in the browser of your own tablets, PCs and Smart TVs, and manages many branches from one account.'],
+      ['How does the Basic token dispenser work?', 'The visitor presses the switch for a service, and the dispenser prints a numbered token on 58 mm thermal paper and cuts it. It comes with 8 or 16 service switches, and you set up the receipt from a mobile phone over Wi-Fi.'],
+      ['Which display models are available with Basic?', 'Three waiting area displays: WAD-4R (four rows), WAD-2R (two rows) and WAD-1R (one row with 4-inch digits). Two counter displays: CD-3D-4 for tokens up to 999 and CD-4D-2.3 for tokens up to 9999.'],
+      ['How does Enterprise work?', 'The kiosk, calling application, waiting area display and counter display each open in a web browser with their own login. They all connect through the internet to the Sygnet cloud server, where the head office sees every branch.'],
+      ['Does Enterprise work on Android tablets?', 'Yes. A compatible Android tablet can be the token kiosk, the calling device or the counter display.'],
+      ['Can visitors get a token by WhatsApp or SMS?', 'Yes, with Enterprise. The kiosk issues tokens by WhatsApp or SMS, so it does not need a thermal printer.'],
+      ['Does Enterprise support several branches?', 'Yes. One company admin account covers every branch, department, service, counter and user, with reports for each branch and for the whole organisation.'],
+      ['How is Enterprise priced?', 'It is an annual subscription, licensed per counter, in five slabs: up to 5, 10, 25 or 50 counters, and 100 or more. Please contact our sales team for the price of a slab.'],
+      ['How do I ask for a demonstration?', 'Use the Request a demo button on this page, call us or write to us. Tell us how many counters and services you have.'],
+    ],
   },
   {
     // content from content/flyers/Sygnet Bell PA Systems.pdf (8 pages: range, one page per model, comparison, ecosystem).
@@ -1155,7 +1408,11 @@ export const VENDING = {
 export const CATALOGUE = ['nurse-call-system', 'queue-management-system', 'school-bell-pa-system', VENDING.slug,
   'machine-monitoring', 'warehouse-management', 'production-line-monitoring'];
 // names used in the listing only (cards, Home, footer, 404); the product page itself keeps its own name
-const LIST_NAMES = { 'school-bell-pa-system': { short: 'Bell & PA', name: 'Sygnet Bell & PA System' } };   // client, 2026-12-04
+const LIST_NAMES = {
+  'school-bell-pa-system': { short: 'Bell & PA', name: 'Sygnet Bell & PA System' },   // client, 2026-12-04
+  // the listing opens the overview page (queue.mjs), which links on to /products/queue-management-system/
+  'queue-management-system': { slug: 'queue-management' },
+};
 export const LISTED = CATALOGUE.map(s => s === VENDING.slug ? VENDING : { ...productBySlug[s], ...LIST_NAMES[s] });
 // the card picture of the group: the three machines' own card cut-outs, side by side
 VENDING.cards = VENDING.items.map(s => productBySlug[s].card);

@@ -1,0 +1,127 @@
+{
+ "basic/token-dispenser/pedestal-ten-buttons": {
+  "w": 274,
+  "h": 647,
+  "source": "content/qms/reference/09.png"
+ },
+ "basic/token-dispenser/floor-stand-ten-buttons": {
+  "w": 257,
+  "h": 654,
+  "source": "content/qms/reference/08.png"
+ },
+ "basic/token-dispenser/wall-unit-push-buttons": {
+  "w": 589,
+  "h": 653,
+  "source": "content/qms/reference/05.png"
+ },
+ "basic/token-dispenser/thermal-token-printer": {
+  "w": 212,
+  "h": 334,
+  "source": "content/qms/reference/02.png"
+ },
+ "basic/calling-pad/desk-keypad": {
+  "w": 645,
+  "h": 473,
+  "source": "content/qms/reference/06.png"
+ },
+ "basic/calling-pad/wireless-keypad": {
+  "w": 295,
+  "h": 401,
+  "source": "content/qms/reference/02.png"
+ },
+ "basic/waiting-display/four-row-board-with-keypads": {
+  "w": 487,
+  "h": 634,
+  "source": "content/qms/reference/10.png"
+ },
+ "basic/waiting-display/four-row-board": {
+  "w": 351,
+  "h": 444,
+  "source": "content/qms/reference/10.png"
+ },
+ "basic/waiting-display/three-row-board": {
+  "w": 560,
+  "h": 602,
+  "source": "content/qms/reference/04.png"
+ },
+ "basic/waiting-display/two-row-board": {
+  "w": 607,
+  "h": 673,
+  "source": "content/qms/reference/11.png"
+ },
+ "basic/waiting-display/one-row-counter-and-token": {
+  "w": 432,
+  "h": 173,
+  "source": "content/qms/reference/14.png"
+ },
+ "basic/counter-display/now-serving-three-digits": {
+  "w": 460,
+  "h": 328,
+  "source": "content/qms/reference/02.png"
+ },
+ "basic/counter-display/four-digit-arch": {
+  "w": 461,
+  "h": 276,
+  "source": "content/qms/reference/12.png"
+ },
+ "enterprise/token-kiosk/tablet-service-list": {
+  "w": 406,
+  "h": 565,
+  "source": "content/qms/reference/17.png"
+ },
+ "enterprise/token-kiosk/tablet-floor-stand": {
+  "w": 181,
+  "h": 671,
+  "source": "content/qms/reference/25.png"
+ },
+ "enterprise/calling-app/browser-calling-screen": {
+  "w": 1002,
+  "h": 654,
+  "source": "content/qms/reference/18.png"
+ },
+ "enterprise/waiting-display/patient-queue-screen": {
+  "w": 884,
+  "h": 674,
+  "source": "content/qms/reference/16.png"
+ },
+ "enterprise/waiting-display/patient-queue-tv": {
+  "w": 467,
+  "h": 293,
+  "source": "content/qms/reference/16.png"
+ },
+ "enterprise/waiting-display/screens-with-advertisement": {
+  "w": 1132,
+  "h": 686,
+  "source": "content/qms/reference/01.png"
+ },
+ "enterprise/counter-display/desk-and-ticket-tablet": {
+  "w": 927,
+  "h": 708,
+  "source": "content/qms/reference/20.png"
+ },
+ "enterprise/dashboard/queue-dashboard": {
+  "w": 1052,
+  "h": 688,
+  "source": "content/qms/reference/22.png"
+ },
+ "enterprise/dashboard/branch-summary": {
+  "w": 1109,
+  "h": 659,
+  "source": "content/qms/reference/21.png"
+ },
+ "enterprise/dashboard/queue-manager-trends": {
+  "w": 812,
+  "h": 692,
+  "source": "content/qms/reference/26.png"
+ },
+ "industries/bank-lounge": {
+  "w": 922,
+  "h": 587,
+  "source": "content/qms/reference/03.png"
+ },
+ "industries/service-centre": {
+  "w": 1232,
+  "h": 685,
+  "source": "content/qms/reference/19.png"
+ }
+}

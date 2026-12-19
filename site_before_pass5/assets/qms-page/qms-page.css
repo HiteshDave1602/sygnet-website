@@ -1,0 +1,332 @@
+/* Queue Management page only (build/qms-page.mjs), loaded after site.css on /products/queue-management-system/ and
+   scoped to main.qp-page. Mobile first (360px up), then 640, 768 and 1024. Brand colours, cut corners and hexagons as on
+   the rest of the site; nothing here changes another page. */
+
+.qp-page { --qp-c: 18px; --qp-c-sm: 12px; --qp-line: #cde6ee; --qp-muted: #3f4a78; }
+
+/* cut corners (the kit's chamfer), as site.css draws them */
+.qp-page :is(.qp-mcard, .qp-model, .qp-card, .qp-day__card, .qp-spec, .qp-three .qp-fig, .qp-flow__art, .qp-slabs li) {
+  --c: var(--qp-c);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.qp-page :is(.qp-flow__art, .qp-slabs li) { --c: var(--qp-c-sm); }
+@supports (corner-shape: bevel) {
+  .qp-page :is(.qp-mcard, .qp-model, .qp-card, .qp-day__card, .qp-spec, .qp-three .qp-fig, .qp-flow__art, .qp-slabs li) { clip-path: none; border-radius: var(--c); corner-shape: bevel; }
+}
+
+/* ------------------------------------------------------------ drawings and their tag */
+.qp-page .qp-fig { position: relative; margin: 0; }
+.qp-page .qa { display: block; width: 100%; height: 100%; max-width: 100%; }
+.qp-page .qa text { font-family: var(--font-text); }
+.qp-tag {
+  position: absolute; top: 8px; left: 8px; z-index: 1; padding: 1px 8px;
+  font: 500 11px/1.7 var(--font-text); letter-spacing: .01em; color: var(--qp-muted);
+  background: rgba(255, 255, 255, .92); border: 1px solid var(--qp-line); border-radius: 999px; pointer-events: none;
+}
+
+/* ------------------------------------------------------------ shared section parts */
+.qp-head { margin: 0 0 32px; max-width: 760px; }
+.qp-head h2 { margin: 0; }
+.qp-head p { margin: 16px 0 0; font-size: var(--t-lead); line-height: 1.5; color: var(--ink); max-width: 60ch; }
+.qp-num { position: relative; display: inline-grid; place-items: center; flex: none; width: 28px; height: 32px; }
+.qp-num .qp-hex { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--brand-indigo); }
+.qp-num b { position: relative; font: 600 14px/1 var(--font-text); color: #fff; }
+.qp-note { margin: 12px 0 0; font-size: var(--t-small); color: var(--qp-muted); }
+.qp-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qp-ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--t-body); line-height: 1.45; color: var(--ink); }
+.qp-ticks .ico { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--brand-blue); stroke-width: 2.4; }
+
+/* ------------------------------------------------------------ 1. hero: split, light (fourth brief, 2026-12-19)
+   The ground is site.css .hero--brand (Mist with the mark's faint crops). Text left; right, three circular "bubbles"
+   with the client catalog's cut-outs on a dashed orbit, each a link to its model. Phone: text, facts, then the cluster. */
+main.qp-page > section.section.qp-hero { position: relative; overflow: hidden; padding: calc(var(--nav) + 32px) 0 48px; }
+/* the kit makes every section .wrap a flex column (main > section > .wrap:not(.grid)); this one is a grid */
+main.qp-page > section.qp-hero > .wrap.qp-hero__in { display: grid; gap: 40px; }
+.qp-hero__txt { min-width: 0; }
+.qp-chip {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 6px 14px 6px 10px;
+  font: 600 12px/1.4 var(--font-text); letter-spacing: .2em; text-transform: uppercase; color: var(--brand-indigo);
+  background: rgba(255, 255, 255, .78); border: 1px solid var(--qp-line); border-radius: 999px;
+}
+.qp-chip .qp-hex { flex: none; width: 14px; height: 16px; fill: var(--brand-sky); stroke: var(--brand-indigo); stroke-width: 3; }
+.qp-hero h1 { margin: 0; color: var(--brand-indigo); font-size: clamp(34px, 2.3vw + 22px, 56px); line-height: 1.06; }
+.qp-hero h1 > span { display: block; }
+.qp-hero__rule { display: block; width: 88px; height: 4px; margin: 22px 0 20px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand-indigo), var(--brand-blue) 55%, var(--brand-sky)); }
+.qp-hero__lead { margin: 0 0 28px; max-width: 46ch; font-size: var(--t-lead); line-height: 1.55; color: var(--ink); }
+.qp-hero .btn-row { display: flex; flex-direction: column; gap: 12px; }
+.qp-hero .btn { width: 100%; min-height: 48px; }
+.qp-hero .btn--brochure .ico { width: 18px; height: 18px; }
+/* the kit turns a phone's second button into a text link (system.css); here both stay soft, full-width buttons */
+.qp-hero .btn-row > .btn--secondary { background: color-mix(in oklab, var(--brand-sky) 26%, var(--bg)); text-decoration: none; }
+/* the quick facts: a tidy list on a phone, three columns from 520px; a hairline above */
+.qp-facts { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--qp-line); }
+.qp-facts li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--qp-line); }
+.qp-facts b { font: 600 22px/1.15 var(--font-text); color: var(--brand-indigo); }
+.qp-facts span { font-size: 14px; line-height: 1.4; color: var(--qp-muted); }
+@media (min-width: 520px) {
+  .qp-hero .btn-row { flex-direction: row; flex-wrap: wrap; }
+  .qp-hero .btn { width: auto; }
+  .qp-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 20px; }
+  .qp-facts li { display: flex; flex-direction: column; gap: 6px; padding: 0 16px; border: 0; }
+  .qp-facts li:first-child { padding-left: 0; }
+  .qp-facts li + li { border-left: 1px solid var(--qp-line); }
+  .qp-facts b { font-size: clamp(22px, 1vw + 14px, 30px); }
+}
+
+/* the bubbles. Geometry in % of a square box: Basic small top left, Pro large in the middle, Enterprise bottom right */
+.qp-orbit { position: relative; width: 100%; max-width: 560px; margin-inline: auto; aspect-ratio: 1; }
+.qp-orbit::before { content: ""; position: absolute; inset: 12%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(148, 205, 221, .45), rgba(148, 205, 221, 0) 70%); pointer-events: none; }
+.qp-orbit__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qp-orbit__ring circle { fill: none; stroke: var(--brand-sky); stroke-width: 1.5px; stroke-dasharray: 6 8; vector-effect: non-scaling-stroke; }
+.qp-bub { position: absolute; z-index: 1; display: block; text-decoration: none; color: var(--brand-indigo); border-radius: 50%; transition: translate .25s ease; }
+/* each bubble is its own stacking layer (the entrance animation): Basic and Enterprise above Pro, so their pills stay on top */
+.qp-bub--s { z-index: 3; left: 1%; top: 3%; width: 34%; }
+.qp-bub--l { left: 26%; top: 21%; width: 49%; }
+.qp-bub--m { z-index: 2; left: 61%; top: 58%; width: 38%; }
+.qp-bub__pic {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0 48%, var(--brand-tint) 100%);
+  box-shadow: inset 0 0 0 1px var(--qp-line), 0 22px 44px -24px rgba(41, 54, 129, .45);
+  transition: box-shadow .25s ease;
+}
+.qp-bub__pic img { display: block; width: 70%; height: auto; margin-top: 6%; }
+.qp-bub--m .qp-bub__pic img { width: 76%; }
+.qp-bub--s .qp-bub__pic img { width: 64%; }
+.qp-bub .qp-tag { top: 9%; left: 50%; translate: -50% 0; white-space: nowrap; }
+.qp-bub__pill {
+  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; white-space: nowrap;
+  font: 400 15px/1.2 var(--font-text); color: var(--qp-muted);
+  background: #ffffff; border: 1px solid var(--qp-line); border-radius: 999px; box-shadow: 0 8px 20px -12px rgba(41, 54, 129, .4);
+}
+.qp-bub__pill b { font-weight: 600; color: var(--brand-indigo); }
+.qp-bub--s .qp-bub__pill { left: 50%; top: 100%; translate: -50% -50%; }
+.qp-bub--l .qp-bub__pill { left: 4%; top: 92%; translate: 0 -50%; }
+.qp-bub--m .qp-bub__pill { right: 78%; top: 82%; translate: 0 -50%; }
+.qp-bub:hover { translate: 0 -4px; }
+.qp-bub:hover .qp-bub__pic { box-shadow: inset 0 0 0 2px var(--brand-sky), 0 26px 48px -22px rgba(41, 54, 129, .55); }
+.qp-bub:focus-visible { outline: none; }
+.qp-bub:focus-visible .qp-bub__pic { outline: 3px solid var(--brand-blue); outline-offset: 4px; }
+/* tablet: the composition scaled down under the text */
+@media (min-width: 640px) and (max-width: 1023px) { .qp-orbit { max-width: 480px; } }
+/* phone: no orbit ring, smaller labels */
+@media (max-width: 639px) {
+  .qp-orbit { max-width: 400px; }
+  .qp-orbit__ring { display: none; }
+  .qp-bub__pill { gap: 4px; padding: 6px 11px; font-size: 13px; }
+  .qp-bub .qp-tag { font-size: 10px; padding: 0 6px; }
+}
+@media (min-width: 1024px) {
+  main.qp-page > section.section.qp-hero { padding: calc(var(--nav) + 48px) 0 72px; }
+  main.qp-page > section.qp-hero > .wrap.qp-hero__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 48px; }
+  .qp-orbit { justify-self: end; }
+}
+
+/* entrance: text rises in line by line, the bubbles settle; content is visible without script and with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .qp-hero__txt > * { animation: qp-up .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .qp-hero__txt > :nth-child(2) { animation-delay: .06s; }
+  .qp-hero__txt > :nth-child(3) { animation-delay: .14s; }
+  .qp-hero__txt > :nth-child(4) { animation-delay: .18s; }
+  .qp-hero__txt > :nth-child(5) { animation-delay: .24s; }
+  .qp-hero__txt > :nth-child(6) { animation-delay: .3s; }
+  .qp-orbit__ring { animation: qp-fade 1.2s ease .2s both; }
+  .qp-bub { animation: qp-pop .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--i, 0) * .12s); }
+}
+@keyframes qp-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes qp-fade { from { opacity: 0; } }
+@keyframes qp-pop { from { opacity: 0; scale: .9; } }
+
+/* ------------------------------------------------------------ 2. what is it: three steps with arrows */
+.qp-three { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; }
+.qp-three > li { position: relative; }
+.qp-three .qp-fig { height: 200px; padding: 28px 24px 16px; background: var(--brand-tint); }
+.qp-three h3 { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font-size: 22px; }
+.qp-three p { margin: 0; font-size: var(--t-body); line-height: 1.5; color: var(--ink); max-width: 36ch; }
+.qp-three > li:not(:last-child)::after, .qp-flow li:not(:last-child)::after {
+  content: ""; position: absolute; width: 26px; height: 26px; background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%233a66c4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l6 6-6 6' opacity='.35' transform='translate(0 4)'/%3E%3Cpath d='M11 3l6 6-6 6' opacity='.65' transform='translate(0 4)'/%3E%3Cpath d='M16 3l6 6-6 6' transform='translate(0 4)'/%3E%3C/svg%3E");
+}
+.qp-three > li:not(:last-child)::after { left: 50%; bottom: -36px; transform: translateX(-50%) rotate(90deg); }
+@media (min-width: 768px) {
+  .qp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+  .qp-three > li:not(:last-child)::after { left: auto; right: -38px; bottom: auto; top: 87px; transform: none; }
+}
+
+/* ------------------------------------------------------------ 3. a day at the counter */
+.qp-day__row { display: grid; gap: 16px; }
+.qp-day__card { padding: 20px 20px 24px; background: #fff; border: 1px solid var(--qp-line); }
+.qp-day__card--no { background: #eef2f6; border-color: #dde3ea; }
+.qp-day__card--yes { border-top: 4px solid var(--brand-blue); }
+.qp-day__card .qp-fig { height: 210px; padding-top: 22px; }
+.qp-day__card h3 { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; font-size: 22px; }
+.qp-day__card h3 .ico { flex: none; width: 28px; height: 28px; padding: 4px; border-radius: 50%; stroke-width: 2.6; }
+.qp-day__card--no h3 .ico { color: #fff; background: #5b6488; }
+.qp-day__card--yes h3 .ico { color: #fff; background: var(--brand-blue); }
+.qp-day__card ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: var(--t-body); line-height: 1.5; color: var(--ink); }
+@media (min-width: 768px) { .qp-day__row { grid-template-columns: 1fr 1fr; gap: 24px; } .qp-day__card { padding: 24px 28px 28px; } }
+
+/* ------------------------------------------------------------ 4. pick your version: three model cards, then ONE detail */
+/* the cards: stacked full width on a phone, three columns from 768px */
+.qp-mcards { display: grid; gap: 16px; }
+.qp-mcard {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px 18px;
+  text-decoration: none; color: var(--brand-indigo); background: var(--brand-mist); border: 2px solid var(--qp-line);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.qp-mcard:hover { border-color: var(--brand-sky); background: #fff; }
+.qp-mcard:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: -8px; }
+.qp-mcard__art { position: relative; display: block; height: 180px; margin-bottom: 12px; padding: 36px 10px 10px; background: var(--brand-tint); border-radius: 6px; }
+.qp-mcard__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-right: 40px; }
+.qp-mcard__name { font: 600 24px/1.2 var(--font-text); color: var(--brand-indigo); }
+.qp-mcard__kind { padding: 2px 10px; font: 500 13px/1.5 var(--font-text); color: var(--brand-indigo); background: var(--brand-tint); border-radius: 999px; }
+.qp-mcard__line { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.qp-mcard__fit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 18px; }
+.qp-mcard__fit > span { padding: 2px 10px; font-size: 13px; line-height: 1.5; color: var(--brand-indigo); background: #fff; border: 1px solid var(--qp-line); border-radius: 999px; }
+.qp-mcard__fit > .qp-mcard__fitl { padding: 2px 2px 2px 0; color: var(--qp-muted); background: none; border: 0; }
+.qp-mcard__btn { align-self: flex-start; margin-top: auto; min-height: 44px; pointer-events: none; }
+.qp-mcard__btn .ico { width: 18px; height: 18px; }
+/* the chosen card: Indigo border, a check mark in a hexagon, a filled button */
+.qp-mcard__check { position: absolute; top: 14px; right: 14px; z-index: 2; display: none; width: 30px; height: 34px; }
+.qp-mcard__check svg { display: block; width: 100%; height: 100%; }
+.qp-mcard__check polygon { fill: var(--brand-indigo); }
+.qp-mcard__check path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.qp-mcard[aria-selected="true"] { border-color: var(--brand-indigo); background: #fff; box-shadow: inset 0 0 0 1px var(--brand-indigo); }
+.qp-mcard[aria-selected="true"] .qp-mcard__check { display: block; }
+.qp-mcard[aria-selected="true"] .qp-mcard__btn { color: #fff; background: var(--brand-indigo); border-color: var(--brand-indigo); }
+@media (min-width: 768px) {
+  .qp-mcards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .qp-mcard { padding: 16px 18px 22px; }
+  .qp-mcard__art { height: 170px; }
+}
+@media (min-width: 1024px) {
+  .qp-mcards { gap: 24px; }
+  .qp-mcard { padding: 18px 22px 24px; }
+  .qp-mcard__art { height: 216px; }
+  .qp-mcard__name { font-size: 26px; }
+}
+
+/* the detail sections. Script: only the chosen one (hidden). No script: all three stacked. In between (the page's
+   early m-enter class is set, this script has not run yet): Basic, or the section named by the URL hash */
+.qp-stage { margin-top: 24px; }
+.qp-tiers.is-js .qp-model[hidden] { display: none; }
+.qp-tiers:not(.is-js) .qp-model + .qp-model { margin-top: 24px; }
+html.m-enter .qp-tiers:not(.is-js) .qp-model { display: none; }
+html.m-enter .qp-tiers:not(.is-js) .qp-model:target,
+html.m-enter .qp-tiers:not(.is-js):not(:has(.qp-model:target)) #basic { display: block; }
+.qp-model { padding: 24px 18px 32px; background: #fff; border-top: 4px solid var(--brand-indigo); }
+.qp-model__head { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--qp-line); }
+.qp-model__k { justify-self: start; margin: 0; padding: 2px 12px; font: 500 13px/1.6 var(--font-text); color: var(--brand-indigo); background: var(--brand-tint); border-radius: 999px; }
+.qp-model__head h3 { margin: 0; font-size: clamp(28px, 1.4vw + 22px, 40px); }
+.qp-model__sum { margin: 0; font: 600 18px/1.4 var(--font-text); color: var(--brand-indigo); }
+.qp-model__p { margin: 0; max-width: 72ch; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-block { padding-top: 28px; }
+.qp-block > h4 {
+  margin: 0 0 20px; font: var(--display-weight) clamp(22px, 1vw + 18px, 28px)/1.2 var(--font-display);
+  letter-spacing: var(--display-tracking); color: var(--head);
+}
+.qp-block__p { margin: 0 0 16px; max-width: 72ch; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-model__cta { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 32px; }
+.qp-model__cta .btn { min-height: 48px; }
+/* key features: two columns from 768px */
+@media (min-width: 768px) { .qp-ticks--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 12px; } }
+/* a typical set-up: hexagon bullets */
+.qp-setup__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qp-setup__list li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--t-body); line-height: 1.45; color: var(--ink); }
+.qp-setup__list .qp-hex { flex: none; width: 16px; height: 18px; margin-top: 3px; fill: var(--brand-sky); stroke: var(--brand-indigo); stroke-width: 3; }
+@media (min-width: 768px) { .qp-setup__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+/* Enterprise: the subscription slabs */
+.qp-slabs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.qp-slabs li { display: grid; gap: 2px; padding: 14px 14px 16px; background: var(--brand-tint); }
+.qp-slabs li:last-child { grid-column: 1 / -1; }
+.qp-slabs b { font: 600 18px/1.25 var(--font-text); color: var(--brand-indigo); }
+.qp-slabs span { font-size: var(--t-small); line-height: 1.4; color: var(--qp-muted); }
+@media (min-width: 768px) {
+  .qp-stage { margin-top: 28px; }
+  .qp-model { padding: 32px 32px 40px; }
+  .qp-block { padding-top: 36px; }
+  .qp-slabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .qp-slabs li:last-child { grid-column: auto; }
+}
+@media (min-width: 1024px) { .qp-model { padding: 36px 40px 48px; } }
+
+/* ------------------------------------------------------------ 5. how it works: five steps, a drawing each, arrows between */
+.qp-flow { position: relative; margin: 0; padding-top: 30px; }
+.qp-flow > .qp-tag { top: 0; left: 0; }
+.qp-flow ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
+.qp-flow li { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; }
+.qp-flow__art { display: block; height: 96px; padding: 8px; background: var(--brand-tint); }
+.qp-flow__txt { display: grid; gap: 4px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.qp-flow__txt > b { display: flex; align-items: flex-start; gap: 8px; font: 600 17px/1.25 var(--font-text); color: var(--brand-indigo); }
+.qp-flow__txt .qp-num { width: 24px; height: 27px; }
+.qp-flow__txt > b > span:last-child { padding-top: 3px; }
+.qp-flow__txt .qp-num b { font-size: 12px; color: #fff; }
+.qp-flow li:not(:last-child)::after { left: 56px; bottom: -31px; width: 22px; height: 22px; transform: translateX(-50%) rotate(90deg); }
+@media (min-width: 1024px) {
+  .qp-flow ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px; }
+  .qp-flow li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 14px; }
+  .qp-flow__art { height: 124px; padding: 10px; }
+  .qp-flow li:not(:last-child)::after { left: auto; right: -27px; bottom: auto; top: 51px; transform: none; }
+}
+
+/* ------------------------------------------------------------ 6. what you get: card grid */
+.qp-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.qp-card { padding: 14px 14px 20px; background: var(--brand-mist); border: 1px solid var(--qp-line); }
+.qp-card .qp-fig { height: 176px; padding: 26px 18px 10px; background: var(--brand-tint); border-radius: 4px; }
+.qp-card h5 { margin: 16px 4px 6px; font: 600 19px/1.25 var(--font-text); color: var(--brand-indigo); }
+.qp-card p { margin: 0 4px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.qp-card p + p { margin-top: 4px; color: var(--qp-muted); }
+@media (min-width: 640px) { .qp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .qp-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .qp-card .qp-fig { height: 196px; } }
+
+/* ------------------------------------------------------------ 7. technical specifications: one closed accordion a model */
+.qp-spec { background: #fff; border: 1px solid var(--qp-line); }
+.qp-spec > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 20px; cursor: pointer; list-style: none; }
+.qp-spec > summary::-webkit-details-marker { display: none; }
+.qp-spec > summary:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: -6px; }
+.qp-spec__t { display: grid; gap: 2px; }
+.qp-spec > summary h4 { margin: 0; font: var(--display-weight) clamp(21px, .8vw + 18px, 26px)/1.2 var(--font-display); letter-spacing: var(--display-tracking); color: var(--head); }
+.qp-spec__t > span { font: 500 var(--t-small)/1.4 var(--font-text); color: var(--qp-muted); }
+.qp-spec > summary .ico { flex: none; width: 24px; height: 24px; color: var(--brand-blue); transition: transform .2s ease; }
+.qp-spec[open] > summary .ico { transform: rotate(180deg); }
+.qp-spec__body { display: grid; gap: 24px; padding: 4px 20px 24px; }
+.qp-spec__grp h5 { margin: 0 0 8px; font: 600 16px/1.3 var(--font-text); color: var(--brand-indigo); }
+.qp-kv, .qp-wide { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.qp-kv th, .qp-kv td, .qp-wide th, .qp-wide td { padding: 9px 12px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--qp-line); }
+.qp-kv th { width: 38%; font-weight: 500; color: var(--brand-indigo); }
+.qp-kv td, .qp-wide td { color: var(--ink); }
+.qp-wide thead th { font-weight: 600; color: var(--brand-indigo); background: var(--brand-tint); padding-left: 10px; }
+.qp-wide tbody th { font-weight: 500; color: var(--brand-indigo); padding-left: 10px; }
+.qp-tscroll { overflow-x: auto; }
+.qp-tscroll:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .qp-spec > summary { padding: 14px 28px; }
+  /* two flowing columns: groups of different lengths leave no holes */
+  .qp-spec__body { display: block; columns: 2; column-gap: 48px; padding: 4px 28px 8px; }
+  .qp-spec__grp { break-inside: avoid; margin-bottom: 28px; }
+}
+
+/* ------------------------------------------------------------ 8. questions */
+.qp-faq__list { max-width: 860px; border-top: 1px solid var(--qp-line); }
+.qp-faq__list details { border-bottom: 1px solid var(--qp-line); }
+.qp-faq__list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 0; cursor: pointer; list-style: none; font: 600 18px/1.35 var(--font-text); color: var(--brand-indigo); }
+.qp-faq__list summary::-webkit-details-marker { display: none; }
+.qp-faq__list summary:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+.qp-faq__list summary .ico { flex: none; width: 22px; height: 22px; color: var(--brand-blue); transition: transform .2s ease; }
+.qp-faq__list details[open] summary .ico { transform: rotate(45deg); }
+.qp-faq__a { display: grid; gap: 8px; padding: 0 0 20px; max-width: 70ch; }
+.qp-faq__a p { margin: 0; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-faq__a b { color: var(--brand-indigo); font-weight: 600; }
+
+/* ------------------------------------------------------------ 9. comparison (site.css .compare--bell look) */
+.qp-cmp td { font-size: 15px; line-height: 1.45; color: var(--ink); text-align: left; vertical-align: top; }
+.qp-cmp thead th:not(:first-child) { text-align: left; }
+.qp-cmp__h { display: flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; }
+.qp-cmp__h b { font: 600 17px/1.2 var(--font-text); letter-spacing: 0; color: var(--brand-indigo); }
+.qp-cmp__h span { font: 500 13px/1.3 var(--font-text); letter-spacing: 0; color: var(--qp-muted); }
+.qp-cmp__h:hover b { text-decoration: underline; }
+.qp-cmp tbody th { vertical-align: top; }
+.qp-cmp .is-current { background: #fff; }
+.qp-cmp thead th.is-current { box-shadow: inset 0 4px 0 var(--brand-indigo); }
+.qp-compare__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
