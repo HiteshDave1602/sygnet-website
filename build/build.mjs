@@ -67,8 +67,9 @@ for (const dir of ['products', 'industries']) {
 }
 
 // removed pages (2026-11-20): the old URL keeps a small redirect stub (never in the sitemap) so links and bookmarks
-// still land somewhere; vercel.json sends the same paths as real HTTP redirects on the live host
-const REDIRECTS = [['/resources/', '/'], ['/developer/', '/platform/']];
+// still land somewhere; vercel.json sends the same paths as real HTTP redirects on the live host.
+// 2026-12-20: the old Queue Management overview joins them, so /products/queue-management-system/ is the only QMS page
+const REDIRECTS = [['/resources/', '/'], ['/developer/', '/platform/'], ['/products/queue-management/', '/products/queue-management-system/']];
 for (const [from, to] of REDIRECTS) {
   const dir = join(OUT, from);
   rmSync(dir, { recursive: true, force: true });

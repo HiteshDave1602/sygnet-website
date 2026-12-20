@@ -147,17 +147,167 @@
   swTick();
 })();
 
+// What you get, long lists (2026-12-20, tenth brief): a part's key features or set-up over four lines ([data-qp-fold])
+// folds to its first four lines (.is-folded) with a Show all / Show fewer button under it. Without this script every
+// line shows. In the pinned story the text area may then scroll: a scroll event lets the story refresh its bottom fade.
+(function () {
+  [].slice.call(document.querySelectorAll('[data-qp-fold]')).forEach(function (ul) {
+    var n = ul.children.length, keep = parseInt(ul.getAttribute('data-qp-fold'), 10) || 4;
+    if (!ul.id || n <= keep) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qp-get__more';
+    b.setAttribute('aria-controls', ul.id);
+    var label = document.createElement('span');
+    b.appendChild(label);
+    b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    function set(open) {
+      ul.classList.toggle('is-folded', !open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      label.textContent = open ? 'Show fewer' : 'Show all ' + n;
+      var txt = ul.closest('.qp-get__txt');
+      if (txt) txt.dispatchEvent(new Event('scroll'));
+    }
+    b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
+    ul.parentNode.insertBefore(b, ul.nextSibling);
+    set(false);
+  });
+})();
+
+// What you get, the scroll story (2026-12-19, eighth brief). Without this script the items stand one under the other.
+// With it, at every screen size (the user wants one description at a time), wherever the browser has overflow: clip
+// (which keeps the model's cut corners without stopping position: sticky), the list is pinned (.is-pin) and its track is made one
+// step (60% of the window height) longer for every further item: how far the track has scrolled picks the current item
+// (.is-cur; the ones above it .is-before, below .is-after; qms-page.css moves them in and out). A rail under the text
+// (Back, one segment an item, Next) fills as you scroll and scrolls the page to an item when pressed. A drawing with a
+// moment in it (the printer's paper, the phone's message) plays it each time its item comes in. Reduced motion: the
+// items swap at once and the page jumps instead of gliding.
+(function () {
+  var stories = [].slice.call(document.querySelectorAll('[data-qp-get]'));
+  if (!stories.length || !window.matchMedia) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var clipOk = !!(window.CSS && CSS.supports && CSS.supports('overflow', 'clip'));
+  var STEP = 0.6;
+  function arrow(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
+
+  stories.forEach(function (root) {
+    var pin = root.querySelector('.qp-get__pin');
+    var items = [].slice.call(root.querySelectorAll('.qp-get__item'));
+    var n = items.length, cur = -1, on = false, raf = 0;
+    if (!pin || n < 2) return;
+
+    var nav = document.createElement('div');
+    nav.className = 'qp-get__nav';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'What you get: parts');
+    function button(cls, label, html) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.setAttribute('aria-label', label);
+      if (html) b.innerHTML = html;
+      return b;
+    }
+    var prev = button('qp-get__arrow', 'Previous part', arrow('M15 5l-7 7 7 7'));
+    var next = button('qp-get__arrow', 'Next part', arrow('M9 5l7 7-7 7'));
+    var segWrap = document.createElement('div');
+    segWrap.className = 'qp-get__segs';
+    var segs = items.map(function (li, i) {
+      var h = li.querySelector('h5');
+      var b = button('qp-get__seg', (i + 1) + ' of ' + n + ': ' + (h ? h.textContent : ''));
+      b.addEventListener('click', function () { go(i); });
+      segWrap.appendChild(b);
+      return b;
+    });
+    nav.appendChild(prev);
+    nav.appendChild(segWrap);
+    nav.appendChild(next);
+    pin.appendChild(nav);
+    prev.addEventListener('click', function () { if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function () { if (cur < n - 1) go(cur + 1); });
+
+    function top() { return parseFloat(getComputedStyle(pin).top) || 0; }
+    function step() { return innerHeight * STEP; }
+    function go(i) {
+      var y = scrollY + root.getBoundingClientRect().top - top() + i * step() + 2;
+      scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    function replay(li) {
+      var fig = li.querySelector('.qp-fig');
+      if (reduce.matches || !fig || !fig.querySelector('.qa-paper, .qa-note')) return;
+      fig.classList.remove('qp-in');
+      fig.classList.add('qp-pre');
+      void fig.offsetWidth;
+      fig.classList.remove('qp-pre');
+      fig.classList.add('qp-in');
+    }
+    function set(i) {
+      if (i === cur) return;
+      cur = i;
+      items.forEach(function (li, k) {
+        li.classList.toggle('is-cur', k === i);
+        li.classList.toggle('is-before', k < i);
+        li.classList.toggle('is-after', k > i);
+      });
+      segs.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      prev.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
+      next.setAttribute('aria-disabled', i === n - 1 ? 'true' : 'false');
+      var txt = items[i].querySelector('.qp-get__txt');
+      if (txt) txt.scrollTop = 0;   // a long description that scrolls inside a short window starts at its top
+      more(txt);
+      replay(items[i]);
+    }
+    // a description taller than its area: fade its bottom edge until it has been scrolled to the end
+    function more(txt) { if (txt) txt.classList.toggle('is-more', on && txt.scrollHeight - txt.scrollTop - txt.clientHeight > 4); }
+    items.forEach(function (li) { var t = li.querySelector('.qp-get__txt'); if (t) t.addEventListener('scroll', function () { more(t); }, { passive: true }); });
+    function update() {
+      raf = 0;
+      if (!on) return;
+      var pos = clamp((top() - root.getBoundingClientRect().top) / step(), 0, n - 1);
+      segs.forEach(function (b, k) { b.style.setProperty('--p', clamp(pos - k + 1, 0, 1).toFixed(3)); });
+      set(Math.min(n - 1, Math.floor(pos + 0.5)));
+    }
+    function mode() {
+      if (!root.getClientRects().length) return;   // its model is not the one shown
+      var want = clipOk;
+      if (want) {
+        root.classList.add('is-pin');
+        root.style.setProperty('--qp-get-step', STEP * 100 + 'vh');
+      }
+      on = want;
+      if (!want) {
+        root.classList.remove('is-pin');
+        cur = -1;
+        items.forEach(function (li) { li.classList.remove('is-cur', 'is-before', 'is-after'); });
+        return;
+      }
+      update();
+      if (cur > -1) more(items[cur].querySelector('.qp-get__txt'));
+    }
+    function tick() { if (on && !raf) raf = requestAnimationFrame(update); }
+    addEventListener('scroll', tick, { passive: true });
+    addEventListener('resize', mode);
+    addEventListener('load', mode);
+    var panel = root.closest('[data-qp-panel]');
+    if (panel && window.MutationObserver) new MutationObserver(function () { if (!panel.hidden) mode(); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mode);
+    mode();
+  });
+})();
+
 // Motion on this page (all of it off under reduced motion; everything is visible without this script). Like the Home
 // page, nothing is hidden until the visitor really scrolls (wheel, touch or a key), so a full-page capture never shows
 // gaps. Then the cards still below the fold fade up as they come in, and the drawings with a moment in them (the token
-// printer's paper, the phone's message) play it once when they reach the screen. Hidden detail sections count as
-// below the fold: their cards play when that model is chosen and scrolled to.
+// printer's paper, the phone's message, the paper token and message card of the model scenes) play it once when they
+// reach the screen. Hidden detail sections count as below the fold: their cards play when that model is chosen and
+// scrolled to. The hero's scene and the Now-serving boards need no script: their motion is CSS only.
 (function () {
   if (!window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var main = document.querySelector('main.qp-page');
   if (!main) return;
-  var CARDS = '.qp-three > li, .qp-day__card, .qp-mcard, .qp-card, .qp-flow li, .qp-slabs li, .qp-setup__list li';
-  var HOSTS = '.qp-fig, .qp-flow__art, .qp-mcard__art';
+  var CARDS = '.qp-three > li, .qp-day__card, .qp-mcard, .qp-get:not(.is-pin) .qp-get__item, .qp-path__step, .qp-slabs li, .qp-faq__list details';
+  var HOSTS = '.qp-fig, .qp-path__dot, .qp-mcard__art';
   var armed = false;
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
@@ -180,7 +330,7 @@
       io.observe(el);
     });
     [].slice.call(main.querySelectorAll(HOSTS)).forEach(function (el) {
-      if (!el.querySelector('.qa-paper, .qa-note') || !below(el)) return;
+      if (!el.querySelector('.qa-paper, .qa-note, .qp-ticket, .qp-msg') || !below(el) || el.closest('.qp-get.is-pin')) return;   // pinned: the story replays it
       el.classList.add('qp-pre');
       io.observe(el);
     });

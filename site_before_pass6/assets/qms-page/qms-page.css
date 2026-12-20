@@ -1,0 +1,585 @@
+/* Queue Management page only (build/qms-page.mjs), loaded after site.css on /products/queue-management-system/ and
+   scoped to main.qp-page (and, for its closing band, the footer right after that main). Mobile first (360px up), then
+   640, 768 and 1024. Brand colours, cut corners and hexagons as on the rest of the site; nothing here changes another page.
+   2026-12-19 visual pass: a light / white / Indigo / Mist rhythm between sections, drawings on a soft "stage" filling
+   their frames, small corner tags, motion that is off under reduced motion and never hides content without script. */
+
+.qp-page {
+  --qp-c: 18px; --qp-c-sm: 12px; --qp-line: #cde6ee; --qp-muted: #3f4a78; --qp-act: #3a66c4;
+  --qp-basic: var(--brand-sky); --qp-pro: var(--brand-blue); --qp-ent: var(--brand-indigo);
+  --qp-shadow: 0 14px 32px -22px rgba(41, 54, 129, .55);
+  --qp-ease: cubic-bezier(.2, .7, .2, 1);
+}
+/* a phone: 16px side gutters on this page */
+@media (max-width: 639px) { main.qp-page { --gut: 16px; } }
+/* each version's colour: Basic Sky, Pro Signal Blue, Enterprise Indigo */
+.qp-page [data-qp-tab="basic"], .qp-page [data-qp-panel="basic"], .qp-page [data-qp-col="basic"], .qp-page [data-qp-sw="basic"] { --tier: var(--qp-basic); }
+.qp-page [data-qp-tab="pro"], .qp-page [data-qp-panel="pro"], .qp-page [data-qp-col="pro"], .qp-page [data-qp-sw="pro"] { --tier: var(--qp-pro); }
+.qp-page [data-qp-tab="enterprise"], .qp-page [data-qp-panel="enterprise"], .qp-page [data-qp-col="enterprise"], .qp-page [data-qp-sw="enterprise"] { --tier: var(--qp-ent); }
+
+/* cut corners (the kit's chamfer), as site.css draws them */
+.qp-page :is(.qp-mcard, .qp-model, .qp-card, .qp-day__card, .qp-spec, .qp-three .qp-fig, .qp-flow__art, .qp-slabs li, .qp-facts li, .qp-model__art) {
+  --c: var(--qp-c);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.qp-page :is(.qp-flow__art, .qp-slabs li, .qp-facts li, .qp-card, .qp-card .qp-fig, .qp-model__art) { --c: var(--qp-c-sm); }
+@supports (corner-shape: bevel) {
+  .qp-page :is(.qp-mcard, .qp-model, .qp-card, .qp-day__card, .qp-spec, .qp-three .qp-fig, .qp-flow__art, .qp-slabs li, .qp-facts li, .qp-model__art) { clip-path: none; border-radius: var(--c); corner-shape: bevel; }
+  .qp-page .qp-mcard::after { border-radius: var(--qp-c); corner-shape: bevel; }
+}
+
+/* ------------------------------------------------------------ the rhythm: one ground a section, 48px apart on a phone */
+main.qp-page > section.section.qp-sec { padding: 48px 0; }
+main.qp-page > section.qp-what, main.qp-page > section.qp-faq { background: #ffffff; }
+main.qp-page > section.qp-tiers-sec, main.qp-page > section.qp-compare { background: linear-gradient(180deg, var(--brand-tint) 0%, color-mix(in oklab, var(--brand-tint) 45%, #ffffff) 100%); }
+/* the dark band: Indigo, a soft Signal Blue glow and the logo's hexagons */
+main.qp-page > section.qp-day {
+  color: #ffffff;
+  background:
+    radial-gradient(ellipse 70% 55% at 78% 22%, rgba(70, 117, 215, .55), rgba(70, 117, 215, 0) 70%),
+    radial-gradient(ellipse 50% 40% at 8% 95%, rgba(148, 205, 221, .16), rgba(148, 205, 221, 0) 70%),
+    url("/img/brand/hex-light.svg") 0 0 / 36.4px 63px,
+    var(--brand-indigo);
+}
+@media (min-width: 768px) { main.qp-page > section.section.qp-sec { padding: 72px 0; } }
+@media (min-width: 1024px) { main.qp-page > section.section.qp-sec { padding: 88px 0; } }
+
+/* ------------------------------------------------------------ drawings: a soft stage, the drawing filling it, a small tag */
+.qp-page .qp-fig { position: relative; margin: 0; }
+.qp-page .qa { display: block; width: 100%; height: 100%; max-width: 100%; filter: drop-shadow(0 6px 8px rgba(41, 54, 129, .14)); }
+.qp-page .qa text { font-family: var(--font-text); }
+/* the stage: Tint to white, the faint hexagon grid, a floor shadow under the device */
+.qp-page :is(.qp-fig, .qp-mcard__art, .qp-flow__art) {
+  background:
+    radial-gradient(ellipse 44% 9% at 50% 91%, rgba(41, 54, 129, .12), rgba(41, 54, 129, 0) 70%),
+    url("/img/brand/hex-ink.svg") center / 24.25px 42px,
+    linear-gradient(180deg, var(--brand-tint) 0%, #ffffff 88%);
+}
+.qp-page .qp-flow { background: none; }
+/* the tag: small, bottom right inside the frame, quiet but readable (6:1) */
+.qp-tag {
+  position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 1px 7px;
+  font: 500 10.5px/1.6 var(--font-text); letter-spacing: .02em; color: #535d8a; white-space: nowrap;
+  background: rgba(255, 255, 255, .84); border-radius: 999px; box-shadow: 0 0 0 1px rgba(41, 54, 129, .08); pointer-events: none;
+}
+
+/* ------------------------------------------------------------ section heads: an eyebrow, the h2, a short Signal Blue rule
+   The eyebrow is the h2's own muted line, shown above it (same words, same element) */
+.qp-head { margin: 0 0 32px; max-width: 760px; }
+.qp-head h2 { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
+.qp-head h2 .muted {
+  order: -1; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px;
+  font: 600 12px/1.35 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--qp-act);
+}
+.qp-head h2 .muted::before { content: ""; flex: none; width: 10px; height: 11px; background: var(--brand-blue); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.qp-head h2::after { content: ""; width: 48px; height: 3px; margin-top: 16px; border-radius: 3px; background: linear-gradient(90deg, var(--brand-blue), var(--brand-sky)); }
+.qp-head p { margin: 16px 0 0; font-size: var(--t-lead); line-height: 1.5; color: var(--ink); max-width: 60ch; }
+.qp-day .qp-head h2 { color: #ffffff; }
+.qp-day .qp-head h2 .muted { color: var(--brand-sky); }
+.qp-day .qp-head h2 .muted::before { background: var(--brand-sky); }
+.qp-day .qp-head h2::after { background: linear-gradient(90deg, var(--brand-sky), rgba(148, 205, 221, .2)); }
+@media (min-width: 1024px) { .qp-head { margin-bottom: 40px; } }
+
+.qp-num { position: relative; display: inline-grid; place-items: center; flex: none; width: 28px; height: 32px; }
+.qp-num .qp-hex { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--brand-indigo); }
+.qp-num b { position: relative; font: 600 14px/1 var(--font-text); color: #fff; }
+.qp-note { margin: 12px 0 0; font-size: var(--t-small); color: var(--qp-muted); }
+.qp-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qp-ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--t-body); line-height: 1.45; color: var(--ink); }
+.qp-ticks .ico { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--brand-blue); stroke-width: 2.4; }
+
+/* buttons on this page: a stronger primary (Indigo to Signal Blue, white text 5.3:1 at its lightest), a press state */
+.qp-page .btn--primary { background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--qp-act) 100%); border-color: transparent; box-shadow: 0 12px 24px -12px rgba(41, 54, 129, .7); }
+.qp-page .btn--primary:hover { background: linear-gradient(135deg, #1e2762 0%, var(--brand-indigo) 100%); }
+
+/* ------------------------------------------------------------ 1. hero: light Sky ground with faint hexagons */
+main.qp-page > section.section.qp-hero {
+  position: relative; overflow: hidden; padding: calc(var(--nav) + 32px) 0 48px;
+  background: linear-gradient(180deg, #e2f1f6 0%, var(--brand-mist) 58%, #ffffff 100%);
+}
+.qp-hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url("/img/brand/hex-ink.svg") 0 0 / 36.4px 63px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 78% 42%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 60% at 78% 42%, #000 0%, transparent 78%);
+}
+/* the kit makes every section .wrap a flex column (main > section > .wrap:not(.grid)); this one is a grid */
+main.qp-page > section.qp-hero > .wrap.qp-hero__in { display: grid; gap: 32px; }
+.qp-hero__txt { min-width: 0; }
+.qp-chip {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 6px 14px 6px 10px;
+  font: 600 12px/1.4 var(--font-text); letter-spacing: .2em; text-transform: uppercase; color: var(--brand-indigo);
+  background: rgba(255, 255, 255, .85); border: 1px solid var(--qp-line); border-radius: 999px; box-shadow: 0 6px 16px -12px rgba(41, 54, 129, .5);
+}
+.qp-chip .qp-hex { flex: none; width: 14px; height: 16px; fill: var(--brand-sky); stroke: var(--brand-indigo); stroke-width: 3; }
+/* the scale's largest step; the first line (the product's name) in Signal Blue */
+.qp-hero h1 { margin: 0; color: var(--brand-indigo); font-size: var(--t-h1); line-height: 1.04; }
+.qp-hero h1 > span { display: block; }
+.qp-hero h1 > span:first-child { color: var(--qp-act); }
+.qp-hero__rule { display: block; width: 88px; height: 4px; margin: 20px 0; border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand-indigo), var(--brand-blue) 55%, var(--brand-sky)); }
+.qp-hero__lead { margin: 0 0 24px; max-width: 46ch; font-size: var(--t-lead); line-height: 1.55; color: var(--ink); }
+.qp-hero .btn-row { display: flex; flex-direction: column; gap: 12px; }
+.qp-hero .btn { width: 100%; min-height: 48px; }
+.qp-hero .btn--brochure .ico { width: 18px; height: 18px; }
+/* the kit turns a phone's second button into a text link (system.css); here both stay full-width buttons */
+.qp-hero .btn-row > .btn--secondary { background: #ffffff; box-shadow: inset 0 0 0 1px var(--qp-line); text-decoration: none; }
+/* the three quick facts: three compact stat cards in one row, an icon, a big word in Signal Blue, a small caption */
+.qp-facts { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qp-facts li { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 10px 14px; background: #ffffff; border: 1px solid var(--qp-line); box-shadow: var(--qp-shadow); }
+.qp-facts__ico { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 4px; border-radius: 8px; color: var(--qp-act); background: var(--brand-tint); }
+.qp-facts__ico .ico { width: 16px; height: 16px; stroke-width: 2.2; }
+.qp-facts b { font: 600 clamp(17px, 4.6vw, 30px)/1.1 var(--font-text); color: var(--qp-act); overflow-wrap: anywhere; }
+.qp-facts__c { font-size: 12px; line-height: 1.35; color: var(--qp-muted); }
+@media (min-width: 520px) {
+  .qp-hero .btn-row { flex-direction: row; flex-wrap: wrap; }
+  .qp-hero .btn { width: auto; }
+  .qp-facts { gap: 12px; }
+  .qp-facts li { padding: 16px 16px 18px; }
+  .qp-facts__c { font-size: 13px; }
+}
+@media (min-width: 1024px) { .qp-facts b { font-size: clamp(22px, 1vw + 14px, 30px); } }
+
+/* the bubbles. Geometry in % of a square box: Basic small top left, Pro large in the middle, Enterprise bottom right */
+.qp-orbit { position: relative; width: 100%; max-width: 560px; margin-inline: auto; aspect-ratio: 1; }
+/* the glow behind the composition */
+.qp-orbit::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(70, 117, 215, .30) 0%, rgba(148, 205, 221, .32) 38%, rgba(148, 205, 221, 0) 70%); }
+.qp-orbit__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qp-orbit__ring circle { fill: none; stroke: var(--brand-sky); stroke-width: 1.5px; stroke-dasharray: 6 8; vector-effect: non-scaling-stroke; }
+.qp-bub { position: absolute; z-index: 1; display: block; text-decoration: none; color: var(--brand-indigo); border-radius: 50%; transition: translate .25s ease; }
+/* each bubble is its own stacking layer (the entrance animation): Basic and Enterprise above Pro, so their pills stay on top */
+.qp-bub--s { z-index: 3; left: 1%; top: 3%; width: 34%; }
+.qp-bub--l { left: 26%; top: 21%; width: 49%; }
+.qp-bub--m { z-index: 2; left: 61%; top: 58%; width: 38%; }
+.qp-bub__pic {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0 48%, var(--brand-tint) 100%);
+  box-shadow: inset 0 0 0 1px var(--qp-line), 0 24px 48px -22px rgba(41, 54, 129, .5);
+  transition: box-shadow .25s ease;
+}
+.qp-bub__pic img { display: block; width: 70%; height: auto; margin-top: -2%; }
+.qp-bub--m .qp-bub__pic img { width: 76%; }
+.qp-bub--s .qp-bub__pic img { width: 64%; }
+/* the tag: bottom right, inside the circle */
+.qp-bub .qp-tag { right: 17%; bottom: 13%; }
+.qp-bub__pill {
+  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; white-space: nowrap;
+  font: 400 15px/1.2 var(--font-text); color: var(--qp-muted);
+  background: #ffffff; border: 1px solid var(--qp-line); border-radius: 999px; box-shadow: 0 8px 20px -12px rgba(41, 54, 129, .4);
+}
+.qp-bub__pill b { font-weight: 600; color: var(--brand-indigo); }
+.qp-bub--s .qp-bub__pill { left: 50%; top: 100%; translate: -50% -50%; }
+.qp-bub--l .qp-bub__pill { left: 4%; top: 92%; translate: 0 -50%; }
+.qp-bub--m .qp-bub__pill { right: 78%; top: 82%; translate: 0 -50%; }
+.qp-bub:hover { translate: 0 -4px; }
+.qp-bub:hover .qp-bub__pic { box-shadow: inset 0 0 0 2px var(--brand-sky), 0 26px 48px -22px rgba(41, 54, 129, .55); }
+.qp-bub:focus-visible { outline: none; }
+.qp-bub:focus-visible .qp-bub__pic { outline: 3px solid var(--brand-blue); outline-offset: 4px; }
+/* tablet: the composition under the text */
+@media (min-width: 640px) and (max-width: 1023px) { .qp-orbit { max-width: 520px; } }
+/* phone: the full width, the middle bubble 60% of it */
+@media (max-width: 639px) {
+  .qp-orbit { max-width: none; }
+  .qp-orbit__ring { display: none; }
+  .qp-bub--s { left: 0; top: 1%; width: 37%; }
+  .qp-bub--l { left: 20%; top: 18%; width: 60%; }
+  .qp-bub--m { left: 61%; top: 60%; width: 39%; }
+  .qp-bub--l .qp-bub__pill { left: 0; top: 90%; }
+  .qp-bub--m .qp-bub__pill { right: 70%; top: 88%; }
+  .qp-bub__pill { gap: 4px; padding: 6px 11px; font-size: 13px; }
+  .qp-bub .qp-tag { font-size: 10px; padding: 0 6px; }
+  /* Pro: the Enterprise bubble covers its bottom right here, so its tag sits top right */
+  .qp-bub--l .qp-tag { top: 15%; bottom: auto; right: 16%; }
+}
+@media (min-width: 1024px) {
+  main.qp-page > section.section.qp-hero { padding: calc(var(--nav) + 48px) 0 80px; }
+  main.qp-page > section.qp-hero > .wrap.qp-hero__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 40px; }
+  .qp-orbit { justify-self: end; max-width: 500px; }
+}
+
+/* entrance: text rises in line by line, the bubbles settle, then float gently; content is visible without script and
+   with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .qp-hero__txt > * { animation: qp-up .7s var(--qp-ease) both; }
+  .qp-hero__txt > :nth-child(2) { animation-delay: .06s; }
+  .qp-hero__txt > :nth-child(3) { animation-delay: .14s; }
+  .qp-hero__txt > :nth-child(4) { animation-delay: .18s; }
+  .qp-hero__txt > :nth-child(5) { animation-delay: .24s; }
+  .qp-hero__txt > :nth-child(6) { animation-delay: .3s; }
+  .qp-orbit__ring { animation: qp-fade 1.2s ease .2s both; }
+  .qp-bub { animation: qp-pop .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--i, 0) * .12s); }
+  .qp-bub__pic { animation: qp-float 3.2s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.1s); }
+}
+@keyframes qp-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes qp-fade { from { opacity: 0; } }
+@keyframes qp-pop { from { opacity: 0; scale: .9; } }
+@keyframes qp-float { from { translate: 0 1.5px; } to { translate: 0 -1.5px; } }
+
+/* ------------------------------------------------------------ 2. what is it: a timeline on a phone, three columns with chevrons */
+.qp-three { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px; }
+.qp-three > li { position: relative; min-width: 0; padding-left: 48px; }
+.qp-three .qp-fig { aspect-ratio: 16 / 10; padding: 12px; }
+/* the hexagon badge sits on the rail, level with the drawing's top */
+.qp-three h3 { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; font-size: 22px; }
+.qp-three h3 .qp-num { position: absolute; left: 0; top: 0; width: 32px; height: 36px; }
+.qp-three h3 .qp-num b { font-size: 15px; }
+.qp-three p { margin: 0; font-size: var(--t-body); line-height: 1.5; color: var(--ink); max-width: 36ch; }
+/* the rail between two badges: dashed Sky, a Signal Blue dot runs down it */
+.qp-three > li:not(:last-child)::before, .qp-flow li:not(:last-child)::before {
+  content: ""; position: absolute; width: 8px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--brand-sky) 0 6px, transparent 6px 12px) center / 2px 100% no-repeat;
+}
+.qp-three > li:not(:last-child)::before { left: 12px; top: 44px; bottom: -28px; }
+/* desktop: the chevrons between columns (also between the five "how it works" steps) */
+.qp-three > li:not(:last-child)::after, .qp-flow li:not(:last-child)::after {
+  content: ""; position: absolute; display: none; width: 26px; background: no-repeat center / 26px 26px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%233a66c4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l6 6-6 6' opacity='.35' transform='translate(0 4)'/%3E%3Cpath d='M11 3l6 6-6 6' opacity='.65' transform='translate(0 4)'/%3E%3Cpath d='M16 3l6 6-6 6' transform='translate(0 4)'/%3E%3C/svg%3E");
+}
+@media (min-width: 768px) {
+  .qp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+  .qp-three > li { padding-left: 0; }
+  .qp-three h3 .qp-num { position: relative; width: 28px; height: 32px; }
+  .qp-three h3 .qp-num b { font-size: 14px; }
+  .qp-three > li:not(:last-child)::before { display: none; }
+  /* level with the middle of the drawing: the box is as tall as the drawing (padding-top in % of the column's width) */
+  .qp-three > li:not(:last-child)::after { display: block; right: -38px; top: 0; height: 0; padding-top: 62.5%; }
+}
+
+/* ------------------------------------------------------------ 3. a day at the counter: on the Indigo band */
+.qp-day__row { display: grid; gap: 16px; }
+.qp-day__card { padding: 12px 12px 24px; }
+.qp-day__card .qp-fig { aspect-ratio: 380 / 250; padding: 12px; }
+.qp-day__card h3 { display: flex; align-items: center; gap: 10px; margin: 18px 8px 10px; font-size: 22px; }
+.qp-day__card h3 .ico { flex: none; width: 30px; height: 30px; padding: 5px; border-radius: 50%; stroke-width: 2.6; }
+.qp-day__card ul { margin: 0 8px; padding-left: 20px; display: grid; gap: 6px; font-size: var(--t-body); line-height: 1.5; }
+/* without: muted, the drawing desaturated, a red-tinted cross */
+.qp-day__card--no { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); }
+.qp-day__card--no .qp-fig { filter: saturate(.2) brightness(.9); opacity: .9; }
+.qp-day__card--no h3 { color: rgba(255, 255, 255, .92); }
+.qp-day__card--no ul { color: rgba(255, 255, 255, .8); }
+.qp-day__card--no h3 .ico { color: #ffb4b4; background: rgba(255, 99, 99, .2); box-shadow: inset 0 0 0 1px rgba(255, 140, 140, .45); }
+/* with: bright, a Signal Blue glow, a check */
+.qp-day__card--yes { background: #ffffff; border: 1px solid var(--brand-blue);
+  box-shadow: 0 0 0 1px rgba(70, 117, 215, .55), 0 0 40px -4px rgba(70, 117, 215, .75), 0 24px 60px -24px rgba(10, 14, 40, .7); }
+.qp-day__card--yes h3 { color: var(--brand-indigo); }
+.qp-day__card--yes ul { color: var(--ink); }
+.qp-day__card--yes ul ::marker { color: var(--brand-blue); }
+.qp-day__card--yes h3 .ico { color: #fff; background: linear-gradient(135deg, var(--brand-indigo), var(--brand-blue)); }
+@media (min-width: 768px) { .qp-day__row { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; } .qp-day__card { padding: 16px 16px 28px; } .qp-day__card h3 { margin-inline: 12px; } .qp-day__card ul { margin-inline: 12px; } }
+
+/* ------------------------------------------------------------ 4. pick your version: three model cards, then ONE detail */
+/* the cards: stacked full width on a phone, three columns from 768px. A colour strip on top a version */
+.qp-mcards { --qp-gap: 16px; display: grid; gap: var(--qp-gap); }
+.qp-mcard {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 0 20px;
+  overflow: hidden; text-decoration: none; color: var(--brand-indigo); background: #ffffff; border: 1px solid var(--qp-line); box-shadow: var(--qp-shadow);
+  transition: transform .22s var(--qp-ease), box-shadow .22s ease, border-color .22s ease;
+}
+.qp-mcard > :not(.qp-mcard__art, .qp-mcard__check) { margin-inline: 16px; }
+.qp-mcard::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 6px; background: var(--tier); }
+/* the selected border, drawn over the card (so nothing moves when it thickens) */
+.qp-mcard::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 3px solid transparent; pointer-events: none; transition: border-color .22s ease; }
+.qp-mcard:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: -10px; }
+.qp-mcard__art { position: relative; display: block; aspect-ratio: 360 / 236; margin-bottom: 14px; padding: 18px 12px 12px; }
+.qp-mcard__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-right: 8px; }
+.qp-mcard__name { font: 600 24px/1.2 var(--font-text); color: var(--brand-indigo); }
+.qp-mcard__kind { padding: 2px 10px; font: 600 11px/1.6 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--brand-indigo); background: color-mix(in oklab, var(--tier) 22%, #ffffff); border-radius: 999px; }
+.qp-mcard__line { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.qp-mcard__fit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; margin-bottom: 18px; }
+.qp-mcard__fit > span { padding: 2px 10px; font-size: 13px; line-height: 1.5; color: var(--brand-indigo); background: var(--brand-mist); border: 1px solid var(--qp-line); border-radius: 999px; }
+.qp-mcard__fit > .qp-mcard__fitl { padding: 2px 2px 2px 0; color: var(--qp-muted); background: none; border: 0; }
+.qp-mcard__btn { align-self: flex-start; margin-top: auto; min-height: 44px; pointer-events: none; }
+.qp-mcard__btn .ico { width: 18px; height: 18px; }
+/* the chosen card: a thick Indigo border, a check mark in a hexagon, lifted, a filled button */
+.qp-mcard__check { position: absolute; top: 16px; right: 14px; z-index: 4; display: none; width: 32px; height: 36px; filter: drop-shadow(0 4px 6px rgba(41, 54, 129, .35)); }
+.qp-mcard__check svg { display: block; width: 100%; height: 100%; }
+.qp-mcard__check polygon { fill: var(--brand-indigo); stroke: #ffffff; stroke-width: 2; }
+.qp-mcard__check path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.qp-mcard[aria-selected="true"] { transform: translateY(-4px); box-shadow: 0 24px 44px -24px rgba(41, 54, 129, .7); }
+.qp-mcard[aria-selected="true"]::after { border-color: var(--brand-indigo); }
+.qp-mcard[aria-selected="true"] .qp-mcard__check { display: block; }
+.qp-mcard[aria-selected="true"] .qp-mcard__btn { color: #fff; background: linear-gradient(135deg, var(--brand-indigo), var(--qp-act)); border-color: transparent; }
+@media (hover: hover) {
+  .qp-mcard:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -24px rgba(41, 54, 129, .6); }
+  .qp-mcard:not([aria-selected="true"]):hover::after { border-color: var(--brand-sky); }
+}
+.qp-mcard:focus-visible { transform: translateY(-4px); }
+@media (min-width: 768px) {
+  .qp-mcards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qp-mcard > :not(.qp-mcard__art, .qp-mcard__check) { margin-inline: 18px; }
+}
+@media (min-width: 1024px) {
+  .qp-mcards { --qp-gap: 24px; }
+  .qp-mcard { padding-bottom: 24px; }
+  .qp-mcard > :not(.qp-mcard__art, .qp-mcard__check) { margin-inline: 22px; }
+  .qp-mcard__art { padding: 22px 16px 12px; }
+  .qp-mcard__name { font-size: 26px; }
+}
+
+/* the detail sections. Script: only the chosen one (hidden). No script: all three stacked. In between (the page's
+   early m-enter class is set, this script has not run yet): Basic, or the section named by the URL hash */
+.qp-stage { position: relative; margin-top: 24px; }
+.qp-tiers.is-js .qp-model[hidden] { display: none; }
+.qp-tiers:not(.is-js) .qp-model + .qp-model { margin-top: 24px; }
+html.m-enter .qp-tiers:not(.is-js) .qp-model { display: none; }
+html.m-enter .qp-tiers:not(.is-js) .qp-model:target,
+html.m-enter .qp-tiers:not(.is-js):not(:has(.qp-model:target)) #basic { display: block; }
+/* the sticky switcher's height: an anchored model or its specifications land below it */
+.qp-tiers.is-js :is(.qp-model, .qp-spec) { scroll-margin-top: 64px; }
+/* the pointer notch: from the detail up toward the chosen card (three columns only) */
+@media (min-width: 768px) {
+  .qp-tiers[data-qp-current] .qp-stage::before {
+    content: ""; position: absolute; z-index: 1; top: -11px; width: 26px; height: 12px; margin-left: -13px;
+    background: var(--brand-indigo); clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: left .25s var(--qp-ease);
+    left: calc((100% - 2 * var(--qp-gap, 16px)) / 6);
+  }
+  .qp-tiers { --qp-gap: 16px; }
+  .qp-tiers[data-qp-current="pro"] .qp-stage::before { left: 50%; }
+  .qp-tiers[data-qp-current="enterprise"] .qp-stage::before { left: calc(100% - (100% - 2 * var(--qp-gap, 16px)) / 6); }
+}
+@media (min-width: 1024px) { .qp-tiers { --qp-gap: 24px; } }
+
+.qp-model { overflow: hidden; padding: 0 16px 32px; background: #fff; border: 1px solid var(--qp-line); box-shadow: 0 24px 50px -36px rgba(41, 54, 129, .6); }
+/* the header band: a gradient in the version's colour, the logo's hexagons, the name, its type pill and its scene */
+.qp-model__head {
+  display: grid; gap: 10px; margin: 0 -16px; padding: 22px 16px 24px; border-top: 6px solid var(--tier); border-bottom: 1px solid var(--qp-line);
+  background:
+    url("/img/brand/hex-ink.svg") right top / 24.25px 42px,
+    linear-gradient(160deg, color-mix(in oklab, var(--tier) 34%, #ffffff) 0%, color-mix(in oklab, var(--tier) 12%, #ffffff) 50%, #ffffff 100%);
+}
+.qp-model__txt { display: contents; }
+.qp-model__k { order: 1; justify-self: start; margin: 0; padding: 2px 12px; font: 600 11px/1.8 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: #ffffff; background: var(--brand-indigo); border-radius: 999px; }
+.qp-model__head h3 { order: 2; margin: 0; font-size: clamp(28px, 1.4vw + 22px, 40px); }
+.qp-model__sum { order: 3; margin: 0; font: 600 18px/1.4 var(--font-text); color: var(--brand-indigo); }
+.qp-model__art { order: 4; position: relative; width: 100%; max-width: 520px; aspect-ratio: 360 / 236; margin: 6px 0; padding: 12px; background: rgba(255, 255, 255, .7); box-shadow: 0 16px 30px -24px rgba(41, 54, 129, .6); }
+.qp-model__p { order: 5; margin: 0; max-width: 72ch; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-block { padding-top: 32px; }
+.qp-block > h4 {
+  display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 20px;
+  font: var(--display-weight) clamp(22px, 1vw + 18px, 28px)/1.2 var(--font-display); letter-spacing: var(--display-tracking); color: var(--head);
+}
+.qp-block > h4::after { content: ""; width: 40px; height: 3px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--brand-blue), var(--brand-sky)); }
+.qp-block__p { margin: 0 0 16px; max-width: 72ch; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-model__cta { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 32px; }
+.qp-model__cta .btn { min-height: 48px; }
+/* key features: two columns from 768px */
+@media (min-width: 768px) { .qp-ticks--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 12px; } }
+/* a typical set-up: hexagon bullets */
+.qp-setup__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qp-setup__list li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--t-body); line-height: 1.45; color: var(--ink); }
+.qp-setup__list .qp-hex { flex: none; width: 16px; height: 18px; margin-top: 3px; fill: var(--brand-sky); stroke: var(--brand-indigo); stroke-width: 3; }
+@media (min-width: 768px) { .qp-setup__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+/* Enterprise: the subscription slabs */
+.qp-slabs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qp-slabs li { display: grid; gap: 2px; padding: 14px 14px 16px; background: linear-gradient(160deg, color-mix(in oklab, var(--brand-indigo) 10%, #ffffff), var(--brand-tint)); border-top: 3px solid var(--brand-indigo); }
+.qp-slabs li:last-child { grid-column: 1 / -1; }
+.qp-slabs b { font: 600 18px/1.25 var(--font-text); color: var(--brand-indigo); }
+.qp-slabs span { font-size: var(--t-small); line-height: 1.4; color: var(--qp-muted); }
+@media (min-width: 768px) {
+  .qp-stage { margin-top: 28px; }
+  .qp-model { padding: 0 32px 40px; }
+  .qp-model__head { margin: 0 -32px; padding: 28px 32px 32px; }
+  .qp-block { padding-top: 40px; }
+  .qp-slabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .qp-slabs li:last-child { grid-column: auto; }
+}
+/* desktop: the text left, the scene right */
+@media (min-width: 1024px) {
+  .qp-model { padding: 0 40px 48px; }
+  .qp-model__head { margin: 0 -40px; padding: 32px 40px 36px; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; column-gap: 48px; }
+  .qp-model__txt { display: grid; gap: 12px; align-content: center; }
+  .qp-model__art { margin: 0; }
+}
+
+/* ------------------------------------------------------------ 5. how it works: a connected timeline; five columns on a desktop */
+.qp-flow { position: relative; margin: 0; padding-bottom: 28px; }
+.qp-flow ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.qp-flow li { position: relative; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; align-items: start; }
+.qp-flow__art { display: block; height: 100px; padding: 8px; }
+.qp-flow__txt { display: grid; gap: 4px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.qp-flow__txt > b { display: flex; align-items: flex-start; gap: 8px; font: 600 17px/1.25 var(--font-text); color: var(--brand-indigo); }
+.qp-flow__txt .qp-num { width: 24px; height: 27px; }
+.qp-flow__txt > b > span:last-child { padding-top: 3px; }
+.qp-flow__txt .qp-num b { font-size: 12px; color: #fff; }
+/* the rail from one drawing down to the next */
+.qp-flow li:not(:last-child)::before { left: 58px; top: 100px; bottom: -28px; }
+@media (min-width: 1024px) {
+  .qp-flow ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px; }
+  .qp-flow li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; }
+  .qp-flow__art { height: 124px; padding: 10px; }
+  .qp-flow li:not(:last-child)::before { display: none; }
+  .qp-flow li:not(:last-child)::after { display: block; right: -28px; top: 49px; height: 26px; }
+}
+
+/* ------------------------------------------------------------ 6. what you get: icon tiles, two a row on a phone */
+.qp-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qp-card { min-width: 0; padding: 6px 6px 14px; background: #ffffff; border: 1px solid var(--qp-line); box-shadow: 0 10px 22px -20px rgba(41, 54, 129, .6); }
+.qp-card .qp-fig { aspect-ratio: 4 / 3; padding: 10px; }
+.qp-card h5 { margin: 12px 6px 4px; font: 600 15px/1.3 var(--font-text); color: var(--brand-indigo); }
+.qp-card p { margin: 0 6px; font-size: var(--t-small); line-height: 1.45; color: var(--ink); }
+.qp-card p + p { margin-top: 4px; color: var(--qp-muted); }
+.qp-card .qp-tag { right: 6px; bottom: 6px; font-size: 10px; padding: 0 6px; }
+@media (max-width: 359px) { .qp-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 640px) { .qp-cards { gap: 16px; } .qp-card { padding: 8px 8px 18px; } .qp-card h5 { margin: 14px 8px 6px; font-size: 18px; } .qp-card p { margin-inline: 8px; font-size: 15px; } }
+@media (min-width: 1024px) { .qp-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .qp-card .qp-fig { aspect-ratio: 16 / 10; } }
+
+/* ------------------------------------------------------------ 7. technical specifications and questions: clean rows, a plus that turns into a minus */
+.qp-pm { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--brand-tint); }
+.qp-pm::before, .qp-pm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 2px; background: var(--qp-act); transition: transform .22s ease; }
+.qp-pm::after { transform: rotate(90deg); }
+details[open] > summary .qp-pm::after { transform: rotate(0deg); }
+details[open] > summary .qp-pm { background: color-mix(in oklab, var(--brand-sky) 45%, #ffffff); }
+
+.qp-spec { background: #fff; border: 1px solid var(--qp-line); border-left: 4px solid var(--tier, var(--brand-indigo)); }
+.qp-spec > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 16px 12px 18px; cursor: pointer; list-style: none; }
+.qp-spec > summary::-webkit-details-marker { display: none; }
+.qp-spec > summary:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: -6px; }
+.qp-spec > summary:hover .qp-pm { background: color-mix(in oklab, var(--brand-sky) 45%, #ffffff); }
+.qp-spec__t { display: grid; gap: 2px; }
+.qp-spec > summary h4 { margin: 0; font: var(--display-weight) clamp(21px, .8vw + 18px, 26px)/1.2 var(--font-display); letter-spacing: var(--display-tracking); color: var(--head); }
+.qp-spec__t > span { font: 500 var(--t-small)/1.4 var(--font-text); color: var(--qp-muted); }
+.qp-spec__body { display: grid; gap: 24px; padding: 4px 16px 24px 18px; }
+.qp-spec__grp h5 { margin: 0 0 8px; font: 600 16px/1.3 var(--font-text); color: var(--brand-indigo); }
+.qp-kv, .qp-wide { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.qp-kv th, .qp-kv td, .qp-wide th, .qp-wide td { padding: 9px 12px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--qp-line); }
+.qp-kv th { width: 38%; font-weight: 500; color: var(--brand-indigo); }
+.qp-kv td, .qp-wide td { color: var(--ink); }
+.qp-wide thead th { font-weight: 600; color: var(--brand-indigo); background: var(--brand-tint); padding-left: 10px; }
+.qp-wide tbody th { font-weight: 500; color: var(--brand-indigo); padding-left: 10px; }
+.qp-wide tbody tr:nth-child(even) > * { background: color-mix(in oklab, var(--brand-tint) 50%, #ffffff); }
+.qp-tscroll { overflow-x: auto; }
+.qp-tscroll:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .qp-spec > summary { padding: 14px 28px; }
+  /* two flowing columns: groups of different lengths leave no holes */
+  .qp-spec__body { display: block; columns: 2; column-gap: 48px; padding: 4px 28px 8px; }
+  .qp-spec__grp { break-inside: avoid; margin-bottom: 28px; }
+}
+
+/* questions */
+.qp-faq__list { max-width: 860px; display: grid; gap: 12px; }
+.qp-faq__list details { background: #ffffff; border: 1px solid var(--qp-line); border-radius: 10px; transition: border-color .22s ease, box-shadow .22s ease; }
+.qp-faq__list details[open] { border-color: color-mix(in oklab, var(--brand-blue) 45%, var(--qp-line)); box-shadow: 0 14px 30px -24px rgba(41, 54, 129, .55); }
+.qp-faq__list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 14px 12px 18px; cursor: pointer; list-style: none; font: 600 18px/1.35 var(--font-text); color: var(--brand-indigo); }
+.qp-faq__list summary::-webkit-details-marker { display: none; }
+.qp-faq__list summary:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: -4px; border-radius: 10px; }
+.qp-faq__list summary:hover .qp-pm { background: color-mix(in oklab, var(--brand-sky) 45%, #ffffff); }
+.qp-faq__a { display: grid; gap: 8px; padding: 0 18px 20px; max-width: 70ch; }
+.qp-faq__a p { margin: 0; font-size: var(--t-body); line-height: 1.55; color: var(--ink); }
+.qp-faq__a b { color: var(--brand-indigo); font-weight: 600; }
+
+/* smooth open and close where the browser can animate to "auto" (elsewhere they simply open) */
+@media (prefers-reduced-motion: no-preference) {
+  .qp-page { interpolate-size: allow-keywords; }
+  .qp-page :is(.qp-spec, .qp-faq__list details)::details-content { block-size: 0; overflow-y: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
+  .qp-page :is(.qp-spec, .qp-faq__list details)[open]::details-content { block-size: auto; }
+}
+
+/* ------------------------------------------------------------ 8. comparison (site.css .compare--bell look) */
+.qp-cmp td { font-size: 15px; line-height: 1.45; color: var(--ink); text-align: left; vertical-align: top; }
+.qp-cmp thead th:not(:first-child) { text-align: left; }
+/* the version heads: coloured like the model cards */
+.qp-cmp thead th[data-qp-col] { background: color-mix(in oklab, var(--tier) 16%, #ffffff); box-shadow: inset 0 5px 0 var(--tier); padding-top: 16px; }
+.qp-cmp__h { display: flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; }
+.qp-cmp__h b { font: 600 17px/1.2 var(--font-text); letter-spacing: 0; color: var(--brand-indigo); }
+.qp-cmp__h span { font: 500 13px/1.3 var(--font-text); letter-spacing: 0; color: var(--qp-muted); }
+.qp-cmp__h:hover b { text-decoration: underline; }
+.qp-cmp tbody th { vertical-align: top; }
+/* zebra rows; the sticky first column keeps an opaque ground and a soft shadow */
+.qp-page .qp-cmp tbody tr > * { background: #ffffff; }
+.qp-page .qp-cmp tbody tr:nth-child(even) > * { background: color-mix(in oklab, var(--brand-tint) 70%, #ffffff); }
+.qp-page .qp-cmp tbody tr > td.is-current { background: color-mix(in oklab, var(--tier) 9%, #ffffff); }
+.qp-page .qp-cmp tbody tr:nth-child(even) > td.is-current { background: color-mix(in oklab, var(--tier) 16%, #ffffff); }
+.qp-cmp thead th.is-current { box-shadow: inset 0 5px 0 var(--tier), inset 0 -3px 0 var(--brand-indigo); }
+.qp-page .qp-cmp thead th:first-child { background: #ffffff; }
+@media (max-width: 767px) { .qp-page .qp-cmp th:first-child { box-shadow: 8px 0 12px -10px rgba(41, 54, 129, .45); } }
+.qp-compare__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* ------------------------------------------------------------ the sticky model switcher (qms-page.js builds it)
+   A slim bar under the header, three pills, the chosen one filled; on screen only while the detail is */
+.qp-switch {
+  position: fixed; z-index: 45; left: 0; right: 0; top: var(--nav);
+  background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--qp-line); box-shadow: 0 10px 24px -18px rgba(41, 54, 129, .55);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+.qp-switch.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .2s ease, visibility 0s; }
+.qp-switch__in { display: flex; align-items: center; gap: 8px; padding-block: 6px; }
+.qp-switch__a {
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
+  font: 600 15px/1 var(--font-text); color: var(--brand-indigo); text-decoration: none; white-space: nowrap;
+  background: var(--brand-tint); border-radius: 999px; box-shadow: inset 0 -3px 0 var(--tier);
+  transition: background-color .2s ease, color .2s ease;
+}
+.qp-switch__a:hover { background: color-mix(in oklab, var(--brand-sky) 45%, #ffffff); }
+.qp-switch__a[aria-current="true"] { color: #ffffff; background: var(--brand-indigo); box-shadow: inset 0 -3px 0 var(--tier), 0 6px 14px -8px rgba(41, 54, 129, .8); }
+.qp-switch__a:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+@media (min-width: 768px) { .qp-switch__in { justify-content: center; } .qp-switch__a { flex: 0 0 auto; min-width: 140px; } }
+@media (prefers-reduced-motion: reduce) { .qp-switch, .qp-switch.is-on { transform: none; } }
+
+/* ------------------------------------------------------------ the closing call to action, on this page: dark Indigo,
+   a Signal Blue glow and the hexagons (site.css draws it as a Sky band elsewhere). White text 11:1, a white button */
+main.qp-page ~ footer.closing .closing__cta { color: #ffffff; }
+main.qp-page ~ footer.closing .closing__cta::before {
+  background:
+    radial-gradient(ellipse 55% 90% at 88% 0%, rgba(70, 117, 215, .6), rgba(70, 117, 215, 0) 70%),
+    url("/img/brand/hex-light.svg") 0 0 / 36.4px 63px,
+    var(--brand-indigo);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .14);
+}
+main.qp-page ~ footer.closing .cta-band__copy h2 { color: #ffffff; }
+main.qp-page ~ footer.closing .cta-band__copy .t-lead { color: rgba(255, 255, 255, .88); }
+main.qp-page ~ footer.closing .closing__cta .btn--primary { color: var(--brand-indigo); background: #ffffff; box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .6); }
+html:not([data-motion="off"]) main.qp-page ~ footer.closing .closing__cta .btn--primary:hover { background: var(--brand-tint); }
+main.qp-page ~ footer.closing .closing__cta .btn:focus-visible { outline-color: var(--brand-sky); }
+main.qp-page ~ footer.closing .cta-band__row { color: #ffffff; }
+main.qp-page ~ footer.closing .cta-band__row:focus-visible { outline-color: #ffffff; }
+
+/* ------------------------------------------------------------ motion (all of it off under reduced motion) */
+.qp-page .btn:active { transform: translateY(1px) scale(.98); }
+@media (prefers-reduced-motion: no-preference) {
+  .qp-page .btn { transition: transform .12s ease, background-color .2s ease, box-shadow .2s ease; }
+  /* a model's detail fades in when chosen */
+  .qp-tiers.is-js .qp-model:not([hidden]) { animation: qp-panel .25s ease both; }
+  /* cards below the fold rise in (qms-page.js marks them only after a real scroll) */
+  .qp-page .qp-rv { opacity: 0; }
+  .qp-page .qp-rv.is-in { opacity: 1; animation: qp-rise .55s var(--qp-ease) var(--rv, 0ms) both; }
+  /* a dot runs down each rail */
+  .qp-three > li:not(:last-child)::before, .qp-flow li:not(:last-child)::before {
+    background:
+      radial-gradient(circle, var(--qp-act) 0 3px, rgba(58, 102, 196, 0) 3.5px) 50% 0 / 8px 8px no-repeat,
+      repeating-linear-gradient(to bottom, var(--brand-sky) 0 6px, transparent 6px 12px) center / 2px 100% no-repeat;
+    animation: qp-rail 2.4s linear infinite;
+  }
+  /* the chevrons nudge forward */
+  .qp-three > li:not(:last-child)::after, .qp-flow li:not(:last-child)::after { animation: qp-nudge 1.8s ease-in-out infinite; }
+  /* the waiting displays: the token steps A102 > A103 > A104 every 3 seconds, with a quick glow */
+  .qp-page .qa-tick__d { animation: qa-tick 9s step-end infinite; }
+  .qp-page .qa-tick__d:nth-child(2) { animation-delay: -6s; }
+  .qp-page .qa-tick__d:nth-child(3) { animation-delay: -3s; }
+  .qp-page .qa-tick { animation: qa-glow 3s ease-out infinite; }
+  /* the token printer's paper slides out once; the phone's message pops in once (qms-page.js: qp-pre, then qp-in) */
+  .qp-page :is(.qa-paper, .qa-note) { transform-box: fill-box; }
+  .qp-page .qp-pre .qa-paper { transform: translateY(-62px); clip-path: inset(62px 0 0 0); }
+  .qp-page .qp-in .qa-paper { animation: qa-print 1s cubic-bezier(.3, .6, .3, 1) .2s both; }
+  .qp-page .qa-note { transform-origin: 0% 100%; }
+  .qp-page .qp-pre .qa-note { opacity: 0; transform: scale(.5); }
+  .qp-page .qp-in .qa-note { animation: qa-pop .55s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+}
+/* the dots along the dashed links of the branches drawing (where the browser has motion paths) */
+@supports (offset-path: path("M0 0")) {
+  @media (prefers-reduced-motion: no-preference) {
+    .qp-page .qa-dot { offset-rotate: 0deg; animation: qa-travel 2.8s ease-in-out infinite; animation-delay: calc(var(--d, 0) * .7s); }
+  }
+}
+@keyframes qp-panel { from { opacity: 0; translate: 0 8px; } }
+@keyframes qp-rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes qp-rail { from { background-position: 50% 0%, center; } to { background-position: 50% 100%, center; } }
+@keyframes qp-nudge { 0%, 100% { translate: 0 0; } 50% { translate: 3px 0; } }
+@keyframes qa-tick { 0% { opacity: 1; } 33.333% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes qa-glow { 0% { filter: drop-shadow(0 0 5px rgba(255, 74, 61, .95)); } 30%, 100% { filter: drop-shadow(0 0 0 rgba(255, 74, 61, 0)); } }
+@keyframes qa-print { from { transform: translateY(-62px); clip-path: inset(62px 0 0 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes qa-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes qa-travel { 0% { offset-distance: 0%; opacity: 0; } 15%, 80% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }

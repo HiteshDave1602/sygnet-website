@@ -226,9 +226,12 @@ const SPECS = {
 // tag: the card's type tag. sub: the document's own subtitle. para: its introduction, shortened.
 // get (2026-12-19, eighth brief): What you get became a scroll story and took in the old Key features and A typical set-up
 // blocks. lead: the document's set-up introduction. items: one per TIERS[].get entry, in the same order: [key features,
-// set-up]. The features are the old feature lists' lines (B 2-7, P 2-11, E 2-9; not P 13 "Key differentiators", which
-// stays in the brochure), plus a few specification lines where a part had none; the set-up lines are the old set-up lists
-// and notes (B 8, P 1, 6 and 7, E 1-7). No figures.
+// set-up], both lists. 2026-12-20 (tenth brief): the lists were cut too short; every part now carries ALL the key features
+// and set-up / working points of its own document section, reworded short, nothing added. Platform-level lines (P 9-11,
+// E 6-8) sit only on the server / cloud and dashboard parts (virtual queuing moved off the Enterprise tablet kiosk, token
+// forwarding and queue transfer off the Pro calling apps, where their sections do not name them). Still brochure-only and
+// left out: power supply (B 6), the yes/no capability table (B 7), P 13 key differentiators, the pathology example (P 9),
+// the step-by-step virtual queue (P 8), prices. A list longer than four lines folds to four with a Show all button.
 const DETAIL = {
   basic: {
     tag: 'Hardware', title: 'Sygnet Basic QMS', sub: 'Seven segment display based queue management.',   // B title
@@ -236,18 +239,27 @@ const DETAIL = {
     get: {
       lead: 'Basic is modular: choose only the parts you need. The number and arrangement of the parts are set to your services, counters and display locations.',   // B 8
       items: [
-        [['8 or 16 service buttons, with automatic token numbers and receipt printing', '58 mm thermal receipt with an automatic cutter'],   // B 2
-          'Install one or more token dispensers, joined to the other units by cable or Wi-Fi.'],   // B 8, 6
-        [['Manual, next and sequential token calling', 'Token forwarding to another counter, without a new token', 'Token increment and decrement, skip and counter close'],   // B 3
-          'Put a calling pad at each operating counter. Its settings are menu-based.'],   // B 8, 3
-        [['Fixed counter mapping: four counters, one row each', 'Dynamic scrolling for more than four counters on one four-row display', 'Six-digit display on all models'],   // B 4
-          'Choose four-row, two-row or one-row waiting area displays. Larger set-ups can install several four-row displays.'],   // B 8, 4
-        [['CD-3D-4: 4-inch digits, token numbers up to 999', 'CD-4D-2.3: 2.3-inch digits, token numbers up to 9999'],   // B 5
-          'Add a counter display at each counter.'],   // B 8
-        [['Your organisation name, a header, a footer and a custom message on every token', 'Daily token reports, with history for up to 30 days'],   // B 2
-          "Set up the token dispenser from a mobile phone over Wi-Fi. Reports download in the phone's browser."],   // B 2
-        [['Single-counter and multi-counter queues', 'RS485 wired loop, Wi-Fi or LAN communication'],   // B 7, 6
-          'Your choice of an RS485 wired loop between units, Wi-Fi between compatible units, or a standard LAN.'],   // B 8, 6
+        [['8 or 16 physical service selection switches', 'Automatic thermal receipt cutter', '58 mm (2-inch) thermal receipt printing', 'Automatic token number generation',
+          'Customisable receipt header and footer', 'Company or organisation name printed on the receipt', 'Custom message printed on receipts', 'Mobile-based configuration over Wi-Fi',
+          'Daily token generation summary reports', 'Historical daily reports for up to 30 days', 'Reports download in a mobile browser'],   // B 2 key features
+          ['Install one or more token dispensers.', 'Choose the 8-service or 16-service model.', 'Visitors select a service and take a printed token.', 'Set it up from a mobile phone over Wi-Fi.']],   // B 8, 2
+        [['Manual token calling: enter and call any token number', 'Next token calling from the active queue', 'Sequential calling with the Next function',
+          'Token forwarding to another counter, without a new token', 'Token increment and decrement', 'Token skip', 'Counter close', 'Menu-based configuration'],   // B 3 functional features
+          ['Put an individual calling pad at each operating counter.', 'Operators use its 16 physical keys and 16 × 2 character LCD.', 'Token numbers are entered by hand on the keypad.']],   // B 8, 3 hardware
+        [['Large, clear seven segment LED digits', 'Shows the calls of several counters', 'Updates automatically', 'Scrolling display', 'Configurable counter mapping',
+          'Suits single and multi-counter installations', 'Six-digit display on all models'],   // B 4 key features
+          ['Choose WAD-4R (4 rows, 2.3-inch digits), WAD-2R (2 rows, 2.3-inch) or WAD-1R (1 row, 4-inch).', 'Fixed mapping: four counters each keep their own row on a four-row display; a new call updates that row.',
+            'Dynamic scrolling: more than four counters share one four-row display, four shown at a time.', 'The counter with the latest call moves to the first row; earlier calls shift down.',
+            'Install several four-row displays for more counters.']],   // B 8, 4 models and multi-counter modes
+        [['Shows the currently called token number at the counter', 'CD-3D-4: 4-inch, 3 digits, large digits for better visibility, token numbers up to 999',
+          'CD-4D-2.3: 2.3-inch, 4 digits, token numbers up to 9999'],   // B 5
+          ['Install an individual counter display at each service counter.', 'Pick the 3-digit model for numbers up to 999, or the 4-digit model for up to 9999.']],   // B 8, 5 model selection
+        [['Set the organisation name and receipt details', 'Customise receipt messages', 'Change the supported token settings', 'View daily token generation summaries',
+          'Download daily reports for up to 30 days'],   // B 2 mobile configuration and reporting
+          ["Open the token dispenser's Wi-Fi configuration page on a mobile phone.", "Reports download in the phone's browser."]],   // B 2
+        [['RS485 wired loop: wired communication between units using loop wiring', 'Wi-Fi: wireless communication between compatible units', 'LAN Ethernet: standard wired LAN, without PoE',
+          'Single-counter and multi-counter queues'],   // B 6, intro
+          ['Choose the communication that suits your installation.', 'Select only the components you need: token dispensers, calling pads, waiting area displays and counter displays.']],   // B 8, 6
       ],
     },
   },
@@ -257,18 +269,29 @@ const DETAIL = {
     get: {
       lead: 'Each location runs on its own QMS server on the local network.',   // P 1, 6
       items: [
-        [['Touchscreen kiosks in Hindi, Gujarati, English and other supported languages', 'Customisable service names and button labels', 'Prints a thermal token receipt'],   // P 2, 8
-          'Wall-mount a touchscreen kiosk: the 8-inch model has a manual cutter, the 21.5-inch model an automatic one.'],   // P 2
-        [['Manual, next and sequential calling', 'Token forwarding and entire queue transfer between counters', 'A floating Picture-in-Picture calling window on the PC'],   // P 3, 9
-          "Install the calling app on each counter's Windows PC, Android phone or tablet."],   // P 3
-        [['Adverts on the left and the queue on the right, or the queue full screen', 'Token and counter announcements in your chosen language'],   // P 4
-          'Use an Android Smart TV or a compatible Google TV device as the waiting area display.'],   // P 4
-        [[],
-          'Place a 10-inch Android tablet at each counter: Sygnet-supplied, or your own compatible tablet.'],   // P 5
-        [['Tokens by kiosk, printed receipt, WhatsApp, SMS or a virtual queue link or QR code'],   // P 8
-          'Share the queue link or put up its QR code. Tokens taken from outside need internet.'],   // P 8, 10
-        [['Branches, departments, services and counters, with several services on one counter', 'All data stored on your local server; regular queues need no internet', 'HMIS and API integration', 'Reports on footfall, waiting, transaction and turnaround time, by counter, department and branch'],   // P 9, 6, 10, 11
-          'A desktop PC or mini PC is the QMS server. More branches: each branch keeps its own server, and with internet at every branch their data is combined through APIs for head office reports.'],   // P 6, 7
+        [['Touchscreen-based service selection', 'Digital token generation', 'Thermal token receipt printing (3-inch printer)', 'Customisable service buttons', 'Multilingual user interface',
+          'Customisable service names and button labels', 'Hindi, Gujarati, English and other supported languages', 'User-friendly self-service screen'],   // P 2 key features, 8 (printer)
+          ['Choose the 8-inch kiosk (manual cutter) or the 21.5-inch kiosk (automatic cutter).', 'Both run on Android.', 'Both are wall mounted; floor-mounted models are not in the current range.',
+            'Visitors select their service and take a token on the touchscreen.']],   // P 2 models, 8
+        [['Windows PC: calls tokens straight from the computer', 'Manual token calling', 'Next token calling and sequential queue operations', 'Picture-in-Picture (PIP) minimising',
+          'A floating calling window, so operators can carry on with other work', 'Android phones and tablets: app-based counter operations', 'Token calling and queue management on Android'],   // P 3
+          ['Install the desktop app on Windows PCs, or the Android app on phones and tablets.', 'It replaces conventional hardware calling pads.', 'Each operator sees the queue operations assigned to them.']],   // P 3
+        [['With adverts: split screen, adverts on the left, queue on the right', 'Without adverts: the queue full screen', 'Tokens of several counters on one screen', 'Latest called token highlighted',
+          'Live queue updates', 'Automatic voice announcement of each token call', 'Counter number announced', 'Configurable announcement language',
+          'Indian and international languages, subject to a compatible voice engine', 'Only the waiting area display announces; counter displays stay silent'],   // P 4
+          ['Use an Android Smart TV or a compatible Google TV device.', 'Needs Android 11 or later.', 'Choose the layout with or without adverts.']],   // P 4 supported hardware
+        [['Shows the counter number', 'Shows the currently called token number', 'The token number is highlighted in large text'],   // P 5 display information
+          ['Place a 10-inch Android tablet at each counter.', 'Sygnet-supplied powered tablet, externally powered (battery-less) tablet, or touchscreen tablet.',
+            'Or use your own compatible Android tablet.', 'Needs Android 11 or later.']],   // P 5 hardware options
+        [['Digital tokens on WhatsApp', 'Token details and notifications by SMS', 'Virtual queuing: take a token remotely, without standing in the queue'],   // P 8 (3-5)
+          ['Share the queue link directly, or put up its QR code at the premises.', 'Tokens taken from outside need internet.']],   // P 8
+        [['Centralised queue management', 'Token transaction processing', 'Kiosk, counter, department, branch and user management', 'Report generation',
+          'Operational data stored on your local server', 'Keeps the apps and displays in sync', 'Regular local queues need no internet',
+          'Branches, departments, services and counters, with several services on one counter', 'Token forwarding and entire queue transfer between counters',
+          'HMIS and API integration', 'Reports on footfall, waiting, transaction and turnaround time, by counter, department and branch'],   // P 6 server capabilities; platform-level: P 9, 10, 11
+          ['Run the QMS server on a desktop PC or mini PC.', 'Each location can have its own local server, on its local network.', 'Each branch runs on its own, with local administrator access and local reports.',
+            'More branches: with internet at every location, data is combined through APIs for head office reports.',
+            'Head office sees branch-wise footfall, consolidated token reports and branch comparisons, remotely.']],   // P 6, 7
       ],
     },
   },
@@ -278,18 +301,31 @@ const DETAIL = {
     get: {
       lead: 'Every branch connects to the Sygnet cloud over the internet. The kiosk, every counter, the waiting display and each counter display have their own login.',   // E 1-7
       items: [
-        [['WhatsApp and SMS tokens, so no printer is needed', 'Virtual queuing'],   // E 2, 8
-          'Use an Android tablet with a compatible web browser as the token kiosk, wall mounted if you like.'],   // E 2
-        [['A unique login for every counter operator', 'Token forwarding and entire queue transfer'],   // E 3, 8
-          "Open the calling page in a web browser on each operator's PC or Android device, logged in to that counter."],   // E 3
-        [['With or without adverts', 'Voice announcements in many languages'],   // E 4
-          "Open the queue screen in the Smart TV's browser: no dedicated display app is mandatory."],   // E 4
-        [[],
-          'An Android tablet or compatible display at each counter, logged in as that counter display.'],   // E 5, 3
-        [['Branches, departments, services and counters, with several services per counter', 'Consolidated reports on footfall, waiting, transaction and turnaround time'],   // E 7, 8, 9
-          'One Company Admin account sees every branch.'],   // E 7
-        [['Opens in a web browser: no dedicated queue hardware or app installation is mandatory', 'HMIS and API integration'],   // E 1, 8
-          'Connect every branch to the internet. The server is the Sygnet cloud, so there is none to install.'],   // E 1, 10
+        [['Turns an Android tablet into a self-service token kiosk', 'Tokens are generated digitally', 'Tokens issued by WhatsApp', 'Tokens issued by SMS',
+          'No dedicated thermal printer needed'],   // E 2 (virtual queuing moved to the cloud part: it is in E 8, not E 2)
+          ['Needs an Android tablet, a compatible web browser and internet connectivity.', 'Wall mount optional.', 'Open the Sygnet Enterprise web platform.',
+            'Log in with its own kiosk user credentials; the kiosk screen opens in the browser.', 'Visitors select the service they need.']],   // E 2 hardware requirements, working
+        [['Unique login for every counter operator', 'Counter-specific login', 'Manual token calling', 'Next token calling', 'Sequential queue calling', 'Token forwarding',
+          'Queue transfer', 'Counter operations'],   // E 3 key features
+          ['Works in a web browser on a PC or compatible device.', 'Open the Sygnet Enterprise website.', 'Log in with the assigned counter user credentials.',
+            'The assigned counter opens automatically.', 'Operators manage their queue in the browser.']],   // E 3 working
+        [['With adverts: an advert section beside the queue', 'Without adverts: the queue full screen', 'Tokens of several counters on one screen', 'Latest called token highlighted',
+          'Multilingual voice announcements'],   // E 4 layouts
+          ['Open the browser on a compatible Smart TV.', 'Go to the Sygnet Enterprise platform.', 'Log in with the waiting display user credentials; the waiting area screen opens.',
+            'No dedicated Android display app is mandatory.']],   // E 4 working
+        [['Shows the counter number', 'Shows the currently called token number'],   // E 5 display information
+          ['Use a compatible tablet or display you already have, at each service counter.', 'Open the Sygnet Enterprise website.', 'Log in with the assigned counter display user credentials.',
+            'The display shows the assigned counter information automatically.']],   // E 5 working
+        [['Branch-wise operations', 'Department-wise and counter-wise performance', 'Customer footfall and token generation', 'Waiting times and transaction times',
+          'Overall organisational performance', 'Daily token generation reports', 'Token calling history', 'Turnaround time', 'Consolidated enterprise reports',
+          'Spots poor-performing branches, departments and counters'],   // E 7 head office, E 9 reports
+          ['A Company Admin reaches the whole organisation from one administrative account.', 'All participating branches are monitored on one cloud platform.']],   // E 7
+        [['Centralised queue management', 'Multiple branches, departments and services', 'Several services per counter', 'Counter and user management', 'Token transaction management',
+          'Cloud data storage and centralised reporting', 'Remote access', 'Token forwarding and entire queue transfer', 'Manual and sequential calling', 'Virtual queuing',
+          'WhatsApp and SMS token issuing', 'Multilingual voice announcements', 'Advert-enabled waiting displays', 'HMIS and API integration', 'Operational analytics',
+          'Opens in a web browser: no dedicated queue hardware or app installation is mandatory'],   // E 6 key capabilities, E 8 (platform-level), E 1
+          ['Connect every branch to the internet; all branches use the Sygnet cloud.', 'No server to install: it runs on Sygnet cloud infrastructure.', 'Use your existing compatible devices.',
+            'Create branches, departments, services and counters.', 'Assign individual users to counters.', 'Create dedicated kiosk, waiting display and counter display users.']],   // E 6, 10, 1, 7
       ],
     },
   },
@@ -341,7 +377,6 @@ const FAQ = [
 const compareRows = p => p.compare.rows.map(([f, v]) => f === 'Pricing model' ? ['Commercial model', ['—', v[1], v[2]]] : [f, v]);
 
 // ---------------------------------------------------------------- markup
-const ticks = (list, cls = 'qp-ticks') => `<ul class="${cls}">${list.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}</ul>`;
 const sectionHead = (id, h, muted, p) => `<div class="qp-head"><h2 id="${id}-h">${esc(h)}${muted ? ` <span class="muted">${esc(muted)}</span>` : ''}</h2>${p ? `<p>${esc(p)}</p>` : ''}</div>`;
 const sec = (id, cls, inner) => `<section class="section qp-sec ${cls}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${inner}</div></section>`;
 const HEX = '<svg class="qp-hex" viewBox="0 0 28 32" aria-hidden="true"><polygon points="14,1 27,8.5 27,23.5 14,31 1,23.5 1,8.5"/></svg>';
@@ -439,6 +474,12 @@ const flow = t => `<figure class="qp-path">${TAG}
 // right. With qms-page.js on a desktop the list is pinned and scrolling steps through the items, the text and the drawing
 // changing together; without it, and on a phone, the items simply stand one under the other, drawing first.
 const two = k => String(k).padStart(2, '0');
+// a part's key features (ticks) and set-up (bar list). Over four lines (2026-12-20, tenth brief): two columns on a desktop.
+// Six lines or more: also data-qp-fold, which qms-page.js folds to the first four with a Show all button (a five-line list
+// stays open: its button would hide one line and take that line's room); without script every line shows.
+const FOLD = 4;
+const getList = (id, list, set) => { const long = list.length > FOLD, fold = list.length > FOLD + 1;
+  return `<ul class="${set ? 'qp-get__how' : 'qp-ticks'}${long ? ' qp-get__long' : ''}" id="${id}"${fold ? ` data-qp-fold="${FOLD}"` : ''}>${list.map(x => `<li>${set ? '' : icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`; };
 const gets = t => { const G = DETAIL[t.id].get, n = t.get.length; return `<p class="qp-block__p">${esc(G.lead)}</p>
       <div class="qp-get" data-qp-get style="--n: ${n}"><div class="qp-get__pin">
       <ol class="qp-get__list">${t.get.map(([a, h, l1, l2, alt, o], i) => { const [feat, how] = G.items[i]; return `<li class="qp-get__item" data-qp-get-i="${i}">
@@ -446,8 +487,8 @@ const gets = t => { const G = DETAIL[t.id].get, n = t.get.length; return `<p cla
           <p class="qp-get__n" aria-hidden="true"><b>${two(i + 1)}</b><span>/ ${two(n)}</span></p>
           <h5 id="${t.id}-get-${i}">${esc(h)}</h5>
           <p class="qp-get__p">${esc(l1)} ${esc(l2)}</p>
-          ${feat.length ? `<div class="qp-get__sub"><h6>Key features</h6>${ticks(feat)}</div>` : ''}
-          <div class="qp-get__sub qp-get__sub--set"><h6>Set-up</h6><p>${esc(how)}</p></div>
+          ${feat.length ? `<div class="qp-get__sub"><h6>Key features</h6>${getList(`${t.id}-get-${i}-f`, feat)}</div>` : ''}
+          <div class="qp-get__sub qp-get__sub--set"><h6>Set-up</h6>${getList(`${t.id}-get-${i}-s`, how, true)}</div>
         </div>
         <div class="qp-get__pic"><span class="qp-get__ghost" aria-hidden="true">${two(i + 1)}</span>${fig(art(a, `${t.name}: ${alt}`, { opts: o }))}</div>
       </li>`; }).join('')}</ol>

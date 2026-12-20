@@ -25,6 +25,16 @@
       "source": "/developer/",
       "destination": "/platform/",
       "permanent": true
+    },
+    {
+      "source": "/products/queue-management",
+      "destination": "/products/queue-management-system/",
+      "permanent": true
+    },
+    {
+      "source": "/products/queue-management/",
+      "destination": "/products/queue-management-system/",
+      "permanent": true
     }
   ]
 }

@@ -1,5 +1,7 @@
-// Queue Management overview page: /products/queue-management/ (pages.mjs allPages). The Products card, the Home card and
-// the footer link point here (data.mjs LIST_NAMES); it links on to /products/queue-management-system/#basic, #pro and
+// NOT BUILT since 2026-12-20: /products/queue-management/ now redirects to /products/queue-management-system/ (build.mjs
+// REDIRECTS, vercel.json) and nothing links here; the module stays because hall.mjs reads CHANNELS, FITS and FAQ from it.
+// It was: Queue Management overview page: /products/queue-management/ (pages.mjs allPages). The Products card, the Home card and
+// the footer link pointed here (data.mjs LIST_NAMES); it links on to /products/queue-management-system/#basic, #pro and
 // #enterprise, the page with every component's details. The tier facts are read from that product's entry in data.mjs
 // (range, compare), so the two pages cannot disagree; the rest of the copy is below, from the same client documents
 // (content/qms/). Same exclusions: no prices, no power supply, no Android requirements, no catalogue figures.

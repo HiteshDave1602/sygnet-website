@@ -147,6 +147,33 @@
   swTick();
 })();
 
+// What you get, long lists (2026-12-20, tenth brief): a part's key features or set-up over four lines ([data-qp-fold])
+// folds to its first four lines (.is-folded) with a Show all / Show fewer button under it. Without this script every
+// line shows. In the pinned story the text area may then scroll: a scroll event lets the story refresh its bottom fade.
+(function () {
+  [].slice.call(document.querySelectorAll('[data-qp-fold]')).forEach(function (ul) {
+    var n = ul.children.length, keep = parseInt(ul.getAttribute('data-qp-fold'), 10) || 4;
+    if (!ul.id || n <= keep) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qp-get__more';
+    b.setAttribute('aria-controls', ul.id);
+    var label = document.createElement('span');
+    b.appendChild(label);
+    b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    function set(open) {
+      ul.classList.toggle('is-folded', !open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      label.textContent = open ? 'Show fewer' : 'Show all ' + n;
+      var txt = ul.closest('.qp-get__txt');
+      if (txt) txt.dispatchEvent(new Event('scroll'));
+    }
+    b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
+    ul.parentNode.insertBefore(b, ul.nextSibling);
+    set(false);
+  });
+})();
+
 // What you get, the scroll story (2026-12-19, eighth brief). Without this script the items stand one under the other.
 // With it, at every screen size (the user wants one description at a time), wherever the browser has overflow: clip
 // (which keeps the model's cut corners without stopping position: sticky), the list is pinned (.is-pin) and its track is made one

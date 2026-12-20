@@ -4,7 +4,8 @@ import { SITE, CATALOG, PRODUCTS, INDUSTRIES, SOLUTIONS, SOLUTION_COUNT, SOLUTIO
 import { esc, url, btn, demoBtn, brochureBtn, socialLinks, section, head, card, productGrid, productCard, slot, chipSoon, checks, faq, specs, productLinks, industryLinks, WINDOWS, SCENES, ARROW, WA_ICON, icon, shot, eyebrow, brandTile } from './ui.mjs';
 import { page } from './layout.mjs';
 import { qmsPage } from './qms-page.mjs';   // Queue Management page only
-import { QUEUE_PATH, queuePage } from './queue.mjs';   // Queue Management overview page
+// 2026-12-20: the old Queue Management overview (queue.mjs, /products/queue-management/) is no longer built: that URL
+// redirects to /products/queue-management-system/ (build.mjs REDIRECTS, vercel.json). queue.mjs stays for hall.mjs.
 import { HALL_PATH, hallPage } from './hall.mjs';      // the same product in a second layout (not linked, noindex)
 
 const spanFor = n => (n % 3 === 0 ? 4 : n % 4 === 0 ? 3 : n === 2 ? 6 : 4);
@@ -1617,7 +1618,6 @@ export function allPages() {
     ['/', home()],
     ['/products/', productsIndex()],
     [url.product(VENDING.slug), vendingIndex()],
-    [QUEUE_PATH, queuePage(bellImg)],
     ...PRODUCTS.map(p => [url.product(p.slug), p.layout === 'ncs' ? ncsPage(p) : p.layout === 'qms' ? qmsPage(p) : p.layout === 'dairy' ? dairyPage(p) : p.layout === 'textile' ? textilePage(p) : p.layout === 'water' ? waterPage(p) : p.layout === 'simple' ? simplePage(p) : p.layout === 'rwc' ? rwcPage(p) : p.layout === 'minimal' ? minimalPage(p) : p.viewer ? bellPage(p) : productPage(p)]),
     ['/industries/', industriesIndex()],
     ...INDUSTRIES.map(i => [url.industry(i.slug), industryPage(i)]),

@@ -551,8 +551,27 @@ html.m-enter .qp-page .qp-tiers:not(.is-js):not(:has(.qp-model:target)) #basic {
 .qp-page .qp-get__sub h6 { margin: 0 0 10px; font: 600 12px/1.5 var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--qp-muted); }
 .qp-page .qp-get__sub .qp-ticks { gap: 8px; }
 .qp-page .qp-get__sub .qp-ticks li { font-size: 15px; }
-.qp-page .qp-get__sub--set p { position: relative; margin: 0; padding-left: 14px; max-width: 60ch; font-size: 15px; line-height: 1.5; color: var(--ink); }
-.qp-page .qp-get__sub--set p::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--tier), var(--brand-sky)); }
+/* set-up: a short list beside the tier bar (was one paragraph until the tenth brief, 2026-12-20) */
+.qp-page .qp-get__how { position: relative; list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 6px; max-width: 60ch; }
+.qp-page .qp-get__how::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--tier), var(--brand-sky)); }
+.qp-page .qp-get__how li { font-size: 15px; line-height: 1.5; color: var(--ink); }
+/* a list over four lines: one compact column on a phone, two columns on a desktop; from six lines qms-page.js folds it to four
+   lines (.is-folded) with a Show all button under it. Without script nothing is folded. */
+.qp-page .qp-get__sub .qp-get__long { gap: 4px; }
+.qp-page .qp-get__sub .qp-get__long li { font-size: 14px; line-height: 1.4; }
+.qp-page .qp-get__long.is-folded > li:nth-child(n+5) { display: none; }
+.qp-page .qp-get__more {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 2px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 14px/1.4 var(--font-text); color: var(--brand-blue);
+}
+.qp-page .qp-get__more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate .25s ease; }
+.qp-page .qp-get__more[aria-expanded="true"] svg { rotate: 180deg; }
+.qp-page .qp-get__more:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.qp-page .qp-get__more:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 1024px) {
+  .qp-page .qp-get__sub .qp-get__long { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 6px; max-width: none; }
+  .qp-page .qp-get__sub .qp-get__long li { font-size: 14.5px; }
+}
 @media (min-width: 768px) {
   .qp-page .qp-get__list { gap: 56px; }
   .qp-page .qp-get__item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 40px; }
@@ -648,6 +667,8 @@ html.m-enter .qp-page .qp-tiers:not(.is-js):not(:has(.qp-model:target)) #basic {
 .qp-page .qp-get.is-pin .qp-get__pic .qp-tag { right: 12px; bottom: 12px; }
 /* the reveal of cards below the fold never applies to the pinned items */
 .qp-page .qp-get.is-pin .qp-rv { opacity: 1; animation: none; }
+/* a long feature or set-up list in the pinned panel stays compact (beats the pinned .qp-ticks gaps above) */
+.qp-page .qp-get.is-pin .qp-get__sub .qp-get__long { row-gap: 5px; }
 @media (prefers-reduced-motion: reduce) {
   .qp-page .qp-get.is-pin :is(.qp-get__txt > *, .qp-get__pic .qp-fig, .qp-get__ghost) { transition-duration: 0s !important; transition-delay: 0s !important; translate: none; scale: none; rotate: none; }
   .qp-page .qp-get.is-pin :is(.qp-get__txt, .qp-get__pic) { transition: none; }

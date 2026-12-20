@@ -1410,8 +1410,8 @@ export const CATALOGUE = ['nurse-call-system', 'queue-management-system', 'schoo
 // names used in the listing only (cards, Home, footer, 404); the product page itself keeps its own name
 const LIST_NAMES = {
   'school-bell-pa-system': { short: 'Bell & PA', name: 'Sygnet Bell & PA System' },   // client, 2026-12-04
-  // the listing opens the overview page (queue.mjs), which links on to /products/queue-management-system/
-  'queue-management-system': { slug: 'queue-management' },
+  // 2026-12-20: Queue Management lists /products/queue-management-system/, the one canonical QMS page; the old overview
+  // /products/queue-management/ (queue.mjs) is no longer built and redirects there (build.mjs REDIRECTS, vercel.json)
 };
 export const LISTED = CATALOGUE.map(s => s === VENDING.slug ? VENDING : { ...productBySlug[s], ...LIST_NAMES[s] });
 // the card picture of the group: the three machines' own card cut-outs, side by side
