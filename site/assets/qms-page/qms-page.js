@@ -175,7 +175,9 @@
 })();
 
 // What you get, the scroll story (2026-12-19, eighth brief). Without this script the items stand one under the other.
-// With it, at every screen size (the user wants one description at a time), wherever the browser has overflow: clip
+// Phones (under 768px, 2026-12-20 fixes): never pinned either. Each part's description, key features and set-up flow in
+// the page's own height, with no inner scroll box and no faded cut-off (the Show all / Show fewer fold above still works).
+// With it, from 768px (the user wants one description at a time), wherever the browser has overflow: clip
 // (which keeps the model's cut corners without stopping position: sticky), the list is pinned (.is-pin) and its track is made one
 // step (60% of the window height) longer for every further item: how far the track has scrolled picks the current item
 // (.is-cur; the ones above it .is-before, below .is-after; qms-page.css moves them in and out). A rail under the text
@@ -186,6 +188,7 @@
   var stories = [].slice.call(document.querySelectorAll('[data-qp-get]'));
   if (!stories.length || !window.matchMedia) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var phone = matchMedia('(max-width: 767px)');
   var clipOk = !!(window.CSS && CSS.supports && CSS.supports('overflow', 'clip'));
   var STEP = 0.6;
   function arrow(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
@@ -270,7 +273,7 @@
     }
     function mode() {
       if (!root.getClientRects().length) return;   // its model is not the one shown
-      var want = clipOk;
+      var want = clipOk && !phone.matches;
       if (want) {
         root.classList.add('is-pin');
         root.style.setProperty('--qp-get-step', STEP * 100 + 'vh');
@@ -279,7 +282,11 @@
       if (!want) {
         root.classList.remove('is-pin');
         cur = -1;
-        items.forEach(function (li) { li.classList.remove('is-cur', 'is-before', 'is-after'); });
+        items.forEach(function (li) {
+          li.classList.remove('is-cur', 'is-before', 'is-after');
+          var t = li.querySelector('.qp-get__txt');
+          if (t) t.classList.remove('is-more');
+        });
         return;
       }
       update();
@@ -289,6 +296,7 @@
     addEventListener('scroll', tick, { passive: true });
     addEventListener('resize', mode);
     addEventListener('load', mode);
+    if (phone.addEventListener) phone.addEventListener('change', mode);
     var panel = root.closest('[data-qp-panel]');
     if (panel && window.MutationObserver) new MutationObserver(function () { if (!panel.hidden) mode(); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(mode);
@@ -341,4 +349,70 @@
     var c = e.target.closest && e.target.closest('.qp-rv');
     if (c) c.classList.add('is-in');
   });
+})();
+
+// The floating Download brochure and WhatsApp buttons (layout.mjs, shared by every page), on THIS page and on phones only
+// (2026-12-20 fixes; qms-page.css makes them 44px there): they step aside while the visitor scrolls down and come back
+// on the way up or once the page has stopped for a moment, and stay aside while they would sit over a sideways table
+// (qms-page.css keeps every other text block clear of them). They are always
+// there without this script; one that holds keyboard focus never hides. Reduced motion: they fade without sliding
+// (qms-page.css). The shared script's own rule (hide over anything that can be pressed) still applies on top.
+(function () {
+  var fabs = [].slice.call(document.querySelectorAll('main.qp-page ~ .fab'));
+  if (!fabs.length || !window.matchMedia) return;
+  var phone = matchMedia('(max-width: 767px)');
+  var lastY = scrollY, timer = 0, away = false;
+  var tables = [].slice.call(document.querySelectorAll('main.qp-page .qp-cmp, main.qp-page .qp-tscroll'));
+  // a sideways table under either button (its cells cannot keep the buttons' column clear while it scrolls)
+  function overTable() {
+    for (var i = 0; i < fabs.length; i++) {
+      if (fabs[i].hidden) continue;
+      var b = fabs[i].getBoundingClientRect();
+      for (var j = 0; j < tables.length; j++) {
+        var r = tables[j].getBoundingClientRect();
+        if (r.width && r.bottom > b.top - 8 && r.top < b.bottom + 8 && r.right > b.left - 8 && r.left < b.right + 8) return true;
+      }
+    }
+    return false;
+  }
+  function set(v) {
+    if (!v && phone.matches && overTable()) v = true;
+    if (v && fabs.indexOf(document.activeElement) > -1) v = false;
+    if (v === away) return;
+    away = v;
+    fabs.forEach(function (f) { f.classList.toggle('qp-fab-away', v); });
+  }
+  addEventListener('scroll', function () {
+    var y = scrollY, dy = y - lastY;
+    lastY = y;
+    clearTimeout(timer);
+    if (!phone.matches) { set(false); return; }
+    if (dy > 2 && y > 80) set(true);
+    else if (dy < -2) set(false);
+    if (away) timer = setTimeout(function () { set(false); }, 450);
+  }, { passive: true });
+  function settle() { set(false); }
+  if (phone.addEventListener) phone.addEventListener('change', settle);
+  addEventListener('resize', settle);
+  addEventListener('load', settle);
+  document.addEventListener('toggle', settle, true);   // a specification opening under the buttons
+  document.addEventListener('fab:shown', settle);
+})();
+
+// The comparison (2026-12-20 fixes): while the table scrolls sideways and more columns are still hidden on the right, a
+// soft fade shows on its right edge (.is-more on its wrapper, qms-page.css). Without this script there is no fade.
+(function () {
+  var wrap = document.querySelector('.qp-cmpwrap'), box = wrap && wrap.querySelector('.qp-cmp');
+  if (!box) return;
+  var raf = 0;
+  function check() {
+    raf = 0;
+    wrap.classList.toggle('is-more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2);
+  }
+  function tick() { if (!raf) raf = requestAnimationFrame(check); }
+  box.addEventListener('scroll', tick, { passive: true });
+  addEventListener('resize', tick);
+  addEventListener('load', tick);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick);
+  check();
 })();

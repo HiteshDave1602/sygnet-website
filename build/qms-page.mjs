@@ -31,7 +31,7 @@ const ind = s => industryBySlug[s].name;
 // and the .hero--brand ground), with the chip, quick facts and the three-bubble composition the brief describes
 const HERO = {
   chip: 'Sygnet QMS',
-  h1: ['Queue management', 'for hospitals,', 'banks and offices'],
+  h1: ['Queue management', 'for every counter'],
   lead: 'Visitors take a token, operators call it, and every display in the waiting area updates. Choose hardware, on-premises software or cloud.',
   facts: [   // [figure, caption]
     ['3', 'tiers, one counter to many branches'],   // the three documents; B intro, P 7, E 7
@@ -541,9 +541,10 @@ const faq = () => sec('faq', 'qp-faq', `${sectionHead('faq', 'Questions.', 'Plai
   </details>`).join('\n  ')}</div>`);
 
 const compare = p => sec('compare', 'qp-compare', `${sectionHead('compare', 'Compare the three versions.', 'Side by side.')}
-  <div class="compare compare--bell qp-cmp" tabindex="0" role="region" aria-labelledby="compare-h"><table>
+  <p class="qp-cmp__hint" aria-hidden="true"><span>Swipe sideways to compare</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></p>
+  <div class="qp-cmpwrap"><div class="compare compare--bell qp-cmp" tabindex="0" role="region" aria-label="Compare ${TIERS.map(t => esc(t.name)).join(', ').replace(/, ([^,]+)$/, ' and $1')}, scroll sideways"><table>
   <thead><tr><th scope="col">Version</th>${TIERS.map(t => `<th scope="col" data-qp-col="${t.id}"><a class="qp-cmp__h" href="#${t.id}"><b>${esc(t.name)}</b><span>${esc(t.kind)}</span></a></th>`).join('')}</tr></thead>
-  <tbody>${compareRows(p).map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map((x, k) => `<td data-qp-col="${TIERS[k].id}">${/^Yes\b/.test(x) ? `<span class="qp-yes">${icon('check')}</span>` : ''}${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <tbody>${compareRows(p).map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map((x, k) => `<td data-qp-col="${TIERS[k].id}">${/^Yes\b/.test(x) ? `<span class="qp-yes">${icon('check')}</span>` : ''}${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   ${p.compare.note ? `<p class="qp-note">${esc(p.compare.note)}</p>` : ''}
   <div class="btn-row qp-compare__cta">${btn(DEMO, 'Request a demo')}${brochureBtn()}</div>`);
 

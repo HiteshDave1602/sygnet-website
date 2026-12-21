@@ -412,7 +412,8 @@ KIT.queue = { w: 380, h: 250, d: () => {
 KIT.callApps = { w: 400, h: 262, d: () => `${place('laptop', 0, 22, 310)}${place('phoneCall', 284, 0, 116)}` };
 // the three model cards (and each model's header band): each version's own parts together, at different depths
 KIT.tierBasic = { w: 360, h: 250, d: () => `${place('wad4', 96, 4, 256)}${place('dispenser', 6, 40, 128)}${place('cd', 128, 150, 92)}${place('callpad', 236, 118, 112)}` };
-KIT.tierPro = { w: 360, h: 250, d: () => `${place('tv', 150, 6, 206)}${place('kiosk', 14, 4, 124)}${place('laptop', 120, 112, 196)}` };
+// (Pro's viewBox is 14 units taller at the bottom, 2026-12-20 fixes: the laptop's base and floor shadow were cut off)
+KIT.tierPro = { w: 360, h: 264, d: () => `${place('tv', 150, 6, 206)}${place('kiosk', 14, 4, 124)}${place('laptop', 120, 112, 196)}` };
 KIT.tierEnterprise = { w: 360, h: 250, d: () => `${place('dashboard', 104, 6, 248)}${place('tabletKiosk', 2, 46, 136)}${place('phoneToken', 268, 104, 76)}` };
 
 // ---------------------------------------------------------------- composing
