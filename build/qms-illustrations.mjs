@@ -86,7 +86,11 @@ const grille = (cx, cy, cols, rows, gap, r = 1.5, fill = C.grille) => {
   return `<g fill="${fill}">${out}</g>`;
 };
 // a key or button: a darker base for depth, the face, a highlight along its top
-const key = (x, y, w, h, rx, face = G('key'), base = C.g2, more = EDGE(1)) => `${R(x, y + 2.2, w, h, rx, base)}${R(x, y, w, h, rx, face, more)}${R(x + 3, y + 1.6, w - 6, Math.min(4, h * .18), 2, C.white, ' opacity=".7"')}`;
+const keyParts = (x, y, w, h, rx, face = G('key'), base = C.g2, more = EDGE(1)) => [R(x, y + 2.2, w, h, rx, base), `${R(x, y, w, h, rx, face, more)}${R(x + 3, y + 1.6, w - 6, Math.min(4, h * .18), 2, C.white, ' opacity=".7"')}`];
+const key = (...a) => keyParts(...a).join('');
+// the hands-on demo (qms-page.mjs, What is a queue management system?, 2026-12-22): the same key, its face in a group of its
+// own over its base, so qms-page.js can press it down. Renders exactly like key()
+const demoKey = (cls, face, a) => { const [b, f] = keyParts(...a); return `<g class="qa-k"${cls}>${b}<g class="qa-kf">${f}${face}</g></g>`; };
 
 // ---------------------------------------------------------------- seven segment digits
 // a b c d e f g in the usual order (a top, then clockwise, g the middle bar); each segment is a hexagon
@@ -109,9 +113,11 @@ const halo = (x, y, w, h) => R(x, y, w, h, 0, G('halo'));
 // a token whose last digit steps on (A102 > A103 > A104, qms-page.css .qa-tick): three copies of that digit, the later two
 // hidden by their own attribute, so without the stylesheet, and under reduced motion, the display reads A102. A brighter
 // glow (.qa-tick__glow) flashes on each step
-const tickDigits = (str, x, y, h, gap = h * .24) => {
+// demo: the digits (not the glow) in one group, .qa-tok, that qms-page.js flips and re-lights; same picture
+const tickDigits = (str, x, y, h, gap = h * .24, demo = false) => {
   const head = str.slice(0, -1), last = +str.slice(-1), lx = x + head.length * (digitW(h) + gap);
-  return `${R(x - h * .5, y - h * .45, digitsW(str.length, h, gap) + h, h * 1.9, 0, G('halo'), ' class="qa-tick__glow" opacity="0"')}${digits(head, x, y, h, gap)}<g class="qa-tick">${[0, 1, 2].map(k => `<g class="qa-tick__d"${k ? ' opacity="0"' : ''}>${digit(String((last + k) % 10), lx, y, h)}</g>`).join('')}</g>`;
+  const lit = `${digits(head, x, y, h, gap)}<g class="qa-tick">${[0, 1, 2].map(k => `<g class="qa-tick__d"${k ? ' opacity="0"' : ''}>${digit(String((last + k) % 10), lx, y, h)}</g>`).join('')}</g>`;
+  return `${R(x - h * .5, y - h * .45, digitsW(str.length, h, gap) + h, h * 1.9, 0, G('halo'), ' class="qa-tick__glow" opacity="0"')}${demo ? `<g class="qa-tok">${lit}</g>` : lit}`;
 };
 
 // ---------------------------------------------------------------- people (simple shapes, no faces)
@@ -146,13 +152,14 @@ KIT.wad4 = { w: 440, h: 270, d: ({ rows = [['01', 'A105'], ['02', 'A104'], ['03'
     return `${halo(40, y - 10, 360, h + 20)}${digits(c, 88 - digitsW(2, h) / 2, y, h)}${digits(t, 300 - digitsW(4, h) / 2, y, h)}${i < rows.length - 1 ? `<path d="M34 ${y + 33}h372" stroke="#000000" stroke-width="1.5" opacity=".5"/>` : ''}`; }).join('')}
   ${front}`; } };
 
-KIT.wad1 = { w: 440, h: 156, d: ({ tick = false } = {}) => { const h = 62;
+// bare: no floor shadow (the waiting hall scene hangs it on a wall, 2026-12-23)
+KIT.wad1 = { w: 440, h: 156, d: ({ tick = false, demo = false, bare = false } = {}) => { const h = 62;
   const [back, front] = ledFrame(440, 156);
   return `
-  ${floor(222, 148, 180)}
+  ${bare ? '' : floor(222, 148, 180)}
   ${back}
   ${halo(36, 28, 368, 92)}
-  ${digits('01', 50, 42, h)}${(tick ? tickDigits : digits)('A102', 390 - digitsW(4, h), 42, h)}
+  ${digits('01', 50, 42, h)}${tick ? tickDigits('A102', 390 - digitsW(4, h), 42, h, undefined, demo) : digits('A102', 390 - digitsW(4, h), 42, h)}
   <circle cx="${n(50 + digitsW(2, h) + 22)}" cy="${42 + h / 2 - 9}" r="3.5" fill="${C.led}" opacity=".55"/><circle cx="${n(50 + digitsW(2, h) + 22)}" cy="${42 + h / 2 + 9}" r="3.5" fill="${C.led}" opacity=".55"/>
   ${front}`; } };
 
@@ -166,22 +173,32 @@ KIT.cd = { w: 220, h: 182, d: ({ token = '102' } = {}) => { const h = 58;
   ${digits(token, 110 - digitsW(3, h) / 2, 38, h)}
   ${front}`; } };
 
-KIT.dispenser = { w: 220, h: 330, d: () => `
-  ${floor(116, 322, 86)}
+// demo: each service key in a group of its own (data-k 1 to 8) with its face over its base (see demoKey); same picture
+// bare: no floor shadow (the waiting hall scene stands it on a post, 2026-12-23)
+KIT.dispenser = { w: 220, h: 330, d: ({ demo = false, bare = false } = {}) => `
+  ${bare ? '' : floor(116, 322, 86)}
   ${slabPoly(cutPts(20, 10, 180, 272, 16))}
   ${poly([[36, 10], [184, 10], [200, 26], [200, 58], [20, 58], [20, 26]], G('indigo'))}${shine(38, 11, 144)}
   ${mark(44, 34, 11)}${T(122, 39, 15, 'Take a token', C.white, MID + BOLD)}
   ${[0, 1, 2, 3].map(r => [0, 1].map(c => { const x = 32 + c * 80, y = 70 + r * 42, k = r * 2 + c + 1;
-    return `${key(x, y, 76, 33, 9)}<circle cx="${x + 17}" cy="${y + 16.5}" r="10.5" fill="${G('btn')}"/><ellipse cx="${x + 14}" cy="${y + 11.5}" rx="5" ry="2.6" fill="${C.white}" opacity=".45"/>${T(x + 17, y + 20.5, 11, String(k), C.white, MID + BOLD)}${R(x + 33, y + 12.5, 34, 8, 4, G('sky'))}`; }).join('')).join('')}
+    const face = `<circle cx="${x + 17}" cy="${y + 16.5}" r="10.5" fill="${G('btn')}"/><ellipse cx="${x + 14}" cy="${y + 11.5}" rx="5" ry="2.6" fill="${C.white}" opacity=".45"/>${T(x + 17, y + 20.5, 11, String(k), C.white, MID + BOLD)}${R(x + 33, y + 12.5, 34, 8, 4, G('sky'))}`;
+    return demo ? demoKey(` data-k="${k}"`, face, [x, y, 76, 33, 9]) : `${key(x, y, 76, 33, 9)}${face}`; }).join('')).join('')}
   ${R(50, 240, 120, 20, 10, G('bezel'))}${R(60, 248, 100, 5, 2.5, C.black)}<circle cx="186" cy="250" r="3" fill="${C.green}"/>
   <g class="qa-paper"><path d="M74 250h72v62l-7.2-5-7.2 5-7.2-5-7.2 5-7.2-5-7.2 5-7.2-5-7.2 5-7.2-5-7.2 5z" fill="${C.white}"${OUT(1.6, C.g2)}/>
   ${R(74, 250, 72, 6, 0, C.black, ' opacity=".12"')}${T(110, 270, 9, 'TOKEN', C.muted, MID + ' letter-spacing="1.5"')}${T(110, 295, 22, 'A102', C.indigo, MID + BOLD)}</g>
   ${poly([[36, 10], [112, 10], [20, 150], [20, 26]], G('glass'))}
   ${screw(32, 270, 2.6)}${screw(188, 270, 2.6)}` };
 
-KIT.callpad = { w: 220, h: 256, d: () => {
+// demo: the token's four LCD characters carry data-lcd 0 to 3 (qms-page.js rewrites them) and the Next key is a demoKey
+// tilt (the waiting hall, 2026-12-23): the pad leans back on a low wedge stand, drawn as the face foreshortened to
+// PAD_TILT of its height about its foot (y 248 stays put), with the stand's dark foot under it. qms-page.js maps the
+// pad's units through the same factor
+export const PAD_TILT = .55;
+KIT.callpad = { w: 220, h: 256, d: ({ demo = false, tilt = false } = {}) => {
+  if (tilt) return `<g transform="matrix(1 0 0 ${PAD_TILT} 0 ${n(248 * (1 - PAD_TILT))})">${KIT.callpad.d({ demo })}</g>
+    ${poly([[30, 244], [196, 244], [190, 250], [36, 250]], G('side'))}`;
   const row1 = 'CALLING  A102   ', row2 = 'COUNTER 1  NEXT ', cw = 148 / 16;
-  const lcd = [row1, row2].map((s, r) => [...s].map((ch, i) => `${R(36 + i * cw + .6, 31 + r * 19, cw - 1.2, 17, 1, C.lcd, ' opacity=".7"')}${ch.trim() ? T(36 + i * cw + cw / 2, 44 + r * 19, 11.5, ch, C.ink, MID + MONO + BOLD) : ''}`).join('')).join('');
+  const lcd = [row1, row2].map((s, r) => [...s].map((ch, i) => `${R(36 + i * cw + .6, 31 + r * 19, cw - 1.2, 17, 1, C.lcd, ' opacity=".7"')}${ch.trim() ? T(36 + i * cw + cw / 2, 44 + r * 19, 11.5, ch, C.ink, MID + MONO + BOLD + (demo && r === 0 && i >= 9 && i <= 12 ? ` data-lcd="${i - 9}"` : '')) : ''}`).join('')).join('');
   const keys = [['1', '2', '3', 'up'], ['4', '5', '6', 'down'], ['7', '8', '9', 'next'], ['*', '0', '#', 'ok']];
   const glyph = (k, cx, cy) => k === 'up' ? poly([[cx - 6, cy + 4], [cx + 6, cy + 4], [cx, cy - 5]], C.white)
     : k === 'down' ? poly([[cx - 6, cy - 4], [cx + 6, cy - 4], [cx, cy + 5]], C.white)
@@ -192,6 +209,7 @@ KIT.callpad = { w: 220, h: 256, d: () => {
   ${slab(14, 8, 192, 230, 20)}
   ${R(28, 21, 164, 58, 8, G('bezel'))}${R(34, 28, 152, 44, 3, G('lcd'))}${lcd}${inner(34, 28, 152, 44)}${glass(34, 28, 152, 44)}
   ${keys.map((row, r) => row.map((k, c) => { const x = 34 + c * 40, y = 90 + r * 35, fn = c === 3;
+    if (demo && k === 'next') return `${R(x - 3.5, y - 3.5, 39, 36, 9, 'none', ` stroke="${C.sky}" stroke-width="3"`)}${demoKey(' data-k="next"', glyph(k, x + 16, y + 13.5), [x, y, 32, 27, 7, G('btn'), C.ink, ''])}`;
     return `${k === 'next' ? R(x - 3.5, y - 3.5, 39, 36, 9, 'none', ` stroke="${C.sky}" stroke-width="3"`) : ''}${fn ? key(x, y, 32, 27, 7, G('btn'), C.ink, '') : key(x, y, 32, 27, 7)}${fn ? glyph(k, x + 16, y + 13.5) : T(x + 16, y + 18.5, 13, k, C.indigo, MID + BOLD)}`; }).join('')).join('')}
   <circle cx="186" cy="230" r="2.6" fill="${C.green}"/>
   ${poly([[34, 8], [104, 8], [14, 120], [14, 28]], G('glass'))}` ; } };
@@ -424,11 +442,93 @@ export function place(name, x, y, w, opts) {
   return `<svg x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(w * a.h / a.w)}" viewBox="0 0 ${a.w} ${a.h}" overflow="visible">${a.d(opts || undefined).trim()}</svg>`;
 }
 // a drawing on its own: role="img" with its own label
-export function art(name, label, { opts, cls = '' } = {}) {
+// vb: a viewBox of its own [x, y, w, h] (the same picture cropped to what is drawn); style: an inline style
+export function art(name, label, { opts, cls = '', vb, style } = {}) {
   const a = KIT[name];
   if (!a) throw new Error(`QMS illustration not found: ${name}`);
   if (!label) throw new Error(`QMS illustration needs a label: ${name}`);
-  return `<svg class="qa${cls ? ' ' + cls : ''}" viewBox="0 0 ${a.w} ${a.h}" width="${a.w}" height="${a.h}" role="img" aria-label="${esc(label)}">${a.d(opts || undefined).trim().replace(/\n\s*/g, '')}</svg>`;
+  const [x, y, w, h] = vb || [0, 0, a.w, a.h];
+  return `<svg class="qa${cls ? ' ' + cls : ''}" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${style ? ` style="${style}"` : ''} role="img" aria-label="${esc(label)}">${a.d(opts || undefined).trim().replace(/\n\s*/g, '')}</svg>`;
 }
+
+// ---------------------------------------------------------------- the waiting hall (2026-12-23, user brief)
+// "What is a queue management system?" as one illustrated hall: three zones, each its own drawing in one shared unit,
+// all HALL.H units high with the floor at HALL.F, so side by side (desktop) the floors and the dotted path meet; one
+// under another (tablet, phone) each zone stands on its own. The backdrop (hallBg, decorative) is drawn behind the
+// zone's device; the device is the kit's own drawing, cropped to what is drawn (vb) and placed at dev [x, y, w, h] in
+// the zone. The dotted path: Signal Blue dots 10 units apart. Below 1024px (a zone a row) the path runs down the left
+// side instead and the pieces in the zones (.qp-hall__path) are hidden. People: flat shapes, no faces, as person() above.
+// COLOURS: the kit's own (C and the DEFS gradients) only.
+// Redrawn to scale the same day (user brief, "believable and professional"): ONE scale for everything, M = 190 units to
+// the metre, the floor at F = 484 in every zone, every object standing on it with the same soft contact shadow (ry 6).
+// Sizes: the dispenser kiosk 1.4 m to its top (its body 0.46 m wide on a post), the counter desk 1.0 m high and 1.6 m
+// wide, the calling pad a quarter of the desk wide, leaning back on its stand (tilt above), the staff member standing
+// behind the desk (1.7 m to the top of the head; chest up above the pad), the chairs' seats at 0.46 m, the seated
+// visitors in profile (knees forward, feet flat, shins in front of the chair's front leg), the display 1.0 m wide, its
+// foot at 1.95 m (above head height) on a wall bracket. The door is drawn whole (0.9 x 2.1 m). The token's path leaves
+// the slot, crosses the first gap at y 270 and lands on the desk left of the pad (the token's place, qms-page.js DOCK);
+// the call's path leaves the pad's Next key, rises past the staff member, crosses the second gap at y 85 (the display's
+// middle) and ends at the display. The gaps' dots are drawn by qms-page.css at those heights.
+const M = 190, F = 484;
+const DOT = ` fill="none" stroke="${C.blue}" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 10"`;
+const floorLine = w => `<path d="M0 ${F}H${w}" stroke="${C.line}" stroke-width="2.5"/>`;
+const contact = (cx, rx) => floor(cx, F, rx, 6);
+// a device drawing placed at scale k in a zone: its point (ax, ay) in its own units lands on (zx, zy) in the zone
+const placeAt = ([x, y, w, h], k, ax, ay, zx, zy) => [zx - (ax - x) * k, zy - (ay - y) * k, w * k, h * k].map(v => +v.toFixed(2));
+// the glass door at the back of the entrance, whole and quiet (half see-through, so the zone's glow shows through it):
+// frame, a glass pane, a push bar at 1 m, a kick plate
+const door = (x, w = .9 * M, h = 2.1 * M) => { const y = F - h;
+  return `${R(x - 7, y - 7, w + 14, h + 7, 3, C.mist, ` fill-opacity=".5" stroke="${C.line}" stroke-width="3"`)}${R(x, y, w, h, 2, C.white, ` fill-opacity=".55" stroke="${C.line}" stroke-width="2"`)}
+  ${R(x + 14, y + 14, w - 28, h - 68, 2, G('sky'), ' opacity=".22"')}${poly([[x + 14, y + 14], [x + 60, y + 14], [x + 14, y + 120]], C.white, ' opacity=".5"')}
+  ${R(x + 22, F - M - 4, w - 44, 8, 4, G('metal'))}${R(x + 10, F - 40, w - 20, 30, 2, C.tint, ` stroke="${C.line}" stroke-width="1.5"`)}`; };
+// the staff member behind the counter, centred on cx: head, neck, shoulders in the Indigo jacket, the white collar, a
+// small Sky badge, the arms' edges; the desk drawn after hides everything under its top
+const staff = cx => { const top = F - 1.7 * M, hy = top + 21;
+  return `<circle cx="${cx}" cy="${n(hy)}" r="21" fill="${C.ink}"/>${R(cx - 8, hy + 14, 16, 16, 4, C.ink)}
+  <path d="M${cx - 46} 312V${n(hy + 56)}Q${cx - 46} ${n(hy + 28)} ${cx - 20} ${n(hy + 27)}H${cx + 20}Q${cx + 46} ${n(hy + 28)} ${cx + 46} ${n(hy + 56)}V312Z" fill="${G('indigo')}"/>
+  <path d="M${cx - 13} ${n(hy + 27)}L${cx} ${n(hy + 44)}L${cx + 13} ${n(hy + 27)}Z" fill="${C.white}"/><path d="M${cx - 13} ${n(hy + 27)}l7 11 7-6zM${cx + 13} ${n(hy + 27)}l-7 11-7-6z" fill="${C.skyHi}"/>
+  <path d="M${cx - 31} ${n(hy + 52)}V300M${cx + 31} ${n(hy + 52)}V300" stroke="${C.ink}" stroke-width="2" opacity=".35"/>${R(cx + 18, n(hy + 58), 15, 9, 2, C.sky)}`; };
+// the counter desk, front on: the top seen just from above (objects stand on it at y DESK - 3), its Sky edge, the front
+// panel with the hexagon mark, a kick plate
+const DESK = F - M;   // the desk's top, 1 m up
+const counterDesk = (x, w) => `${poly([[x + 10, DESK - 7], [x + w - 10, DESK - 7], [x + w, DESK], [x, DESK]], G('key'), EDGE(1))}
+  ${R(x, DESK, w, 12, 3, G('sky'), OUT(1.5, C.indigo))}${R(x + 10, DESK + 12, w - 20, F - DESK - 20, 3, G('shell'), EDGE())}
+  ${R(x + 14, F - 8, w - 28, 8, 2, G('side'))}${mark(x + w / 2, DESK + 12 + (F - DESK - 20) / 2, 15)}`;
+// a chair in profile facing left, its seat's middle at cx: legs, backrest, seat (seat top 0.48 m)
+const SEAT = F - 92;
+const chairBack = cx => `${R(cx + 34, SEAT + 8, 5, F - SEAT - 8, 2, G('metal'))}${R(cx + 33, F - .87 * M, 12, .87 * M - 92 + 6, 6, G('sky'), OUT(1.5, C.indigo))}`;
+const chairSeat = cx => `${R(cx - 42, SEAT, 88, 10, 5, G('sky'), OUT(1.5, C.indigo))}${R(cx - 36, SEAT + 8, 5, F - SEAT - 8, 2, G('metal'))}`;
+// a visitor seated on the chair at cx, in profile facing left: torso on the seat against the backrest, head, the thigh
+// forward along the seat, the knee past its front edge, the shin down in front of the chair's front leg, the foot flat
+const sitter = (cx, body) => `<circle cx="${cx + 10}" cy="${SEAT - 128}" r="21" fill="${C.ink}"/>${R(cx + 3, SEAT - 112, 14, 14, 4, C.ink)}
+  ${R(cx - 8, SEAT - 102, 38, 108, 14, body)}`;
+const sitterLegs = (cx, arm) => `${R(cx - 62, SEAT - 26, 90, 28, 14, C.ink)}${R(cx - 62, SEAT - 12, 20, F - 6 - SEAT + 12, 9, C.ink)}${R(cx - 84, F - 12, 42, 12, 6, C.ink)}
+  ${R(cx + 2, SEAT - 94, 16, 62, 8, arm)}${R(cx - 40, SEAT - 42, 58, 15, 7.5, arm)}`;
+const CHAIRS = [104, 240, 376];
+export const HALL = {
+  H: 500, F,
+  zones: {
+    // the entrance: the glass door at the back, the dispenser kiosk on its post beside it (body 0.46 m wide, top at 1.4 m)
+    dispenser: { w: 360, vb: [16, 6, 192, 328], dev: placeAt([16, 6, 192, 328], .46 * M / 180, 20, 10, 220, F - 1.4 * M), bg: () => `
+      ${door(26)}
+      ${floorLine(360)}${contact(263.5, 46)}
+      ${R(257, 344, 13, 132, 3, G('metal'))}${R(225.5, 474, 76, 10, 5, G('side'))}
+      <g class="qp-hall__path"><path class="qp-hall__leg1a" d="M298 334H316C344 334 332 270 360 270"${DOT}/></g>` },
+    // the counter: the staff member standing behind the desk, centred on the pad; the token's place on the desk, left of it
+    callpad: { w: 360, vb: [10, 113, 204, 145], dev: placeAt([10, 113, 204, 145], .4 * M / 192, 14, 248, 142, DESK - 3), bg: () => `
+      ${floorLine(360)}${contact(180, 166)}
+      ${staff(180)}${counterDesk(22, 316)}
+      <g class="qp-hall__path"><path class="qp-hall__leg1b" d="M0 270H88C102 270 104 281 110 281"${DOT}/><path class="qp-hall__leg2" d="M214 275H258C298 275 288 85 330 85H360"${DOT}/></g>` },
+    // the waiting area: the display on its wall bracket, three chairs in a row under it, two of them taken
+    wad1: { w: 448, vb: [6, 6, 432, 160], dev: placeAt([6, 6, 432, 160], M / 420, 220, 138, 224, F - 1.95 * M), bg: () => `
+      ${R(133, 49, 12, 14, 2, G('metal'))}${R(303, 49, 12, 14, 2, G('metal'))}${R(133, 62, 190, 58, 8, C.indigo, ' opacity=".07"')}
+      ${floorLine(448)}${contact(CHAIRS[0] - 22, 64)}${contact(CHAIRS[1] - 22, 64)}${contact(CHAIRS[2] + 2, 48)}
+      ${CHAIRS.map(chairBack).join('')}${sitter(CHAIRS[0], G('action'))}${sitter(CHAIRS[1], C.muted)}
+      ${CHAIRS.map(chairSeat).join('')}${sitterLegs(CHAIRS[0], C.blueDeep)}${sitterLegs(CHAIRS[1], C.ink)}
+      <path class="qp-hall__path" d="M0 85H122"${DOT}/>` },
+  },
+};
+export const hallBg = k => { const z = HALL.zones[k];
+  return `<svg class="qp-hall__bg" viewBox="0 0 ${z.w} ${HALL.H}" width="${z.w}" height="${HALL.H}" aria-hidden="true" focusable="false">${z.bg().trim().replace(/\n\s*/g, '')}</svg>`; };
 
 export const KIT_NAMES = Object.keys(KIT);

@@ -1,4 +1,13 @@
-# Sygnet IoT website (first draft)
+In the "What is a queue management system?" waiting-hall scene on the Queue Management (QMS) page only, keep the concept, order, text, colours and fonts exactly as they are, and fix the proportions and details of the drawing so it looks believable and professional. Drawn SVG only, no photos, no new text.
+
+1. One consistent floor line and one consistent scale for everything. Real-world proportions: a standing person about 1.7 m, the dispenser kiosk about 1.4 m tall, the counter desk about 1 m high, the calling pad a small desktop device (roughly the size of a keyboard, about 1/4 of the desk width), the wall display about 1 m wide mounted above head height, chairs at normal seat height. Every object sits on the same floor line, with matching soft contact shadows.
+2. Counter zone: a proper front-facing counter desk with a clear worktop. The staff figure stands or sits BEHIND the desk, centered with the calling pad, shown from the chest up, with a simple head, shoulders and a small collar detail, using existing brand tones. The calling pad sits on the desk, angled slightly toward the staff.
+3. Waiting zone: the LED display is mounted on the wall with a small bracket, sized in proportion to the chairs. Visitors are seated properly on the chairs, with legs bent, knees forward and feet on the floor, not passing through the chair legs. Keep one empty chair. Place the "Your turn" pill and "Your token A104" pill clear of the display frame, with no overlap.
+4. Fix the motion paths: the token ticket must come out of the dispenser's ticket SLOT and travel along a dotted path to the counter and land on the desk next to the pad. The pulse path must start from the "next" key of the calling pad and end at the wall display. The sound-wave arcs sit right next to the display.
+5. Remove the half-cut door and window shapes at the left edge, or redraw them complete and subtle. Add a little padding so no object touches or is cropped by the panel edges. Keep the three zones evenly spaced and balanced.
+6. Dimmed zones stay readable (contrast 4.5:1 for any text), and the active zone has a soft glow.
+
+Do not change the animation order or behaviour, the controls, any text, colours, fonts or other sections. Mobile: the vertical flow stays working with the same corrected drawings, with no horizontal scroll at 360px. Copy site/ to site_before/ first and diff after, so only the QMS page changes. Do not commit or push. Give me a short report and screenshots at 1440px and 360px, one for each of the 3 active steps.# Sygnet IoT website (first draft)
 
 Static, multi-page site for Sygnet IoT. Built by Vrattiks.
 

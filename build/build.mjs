@@ -36,6 +36,8 @@ copyDir(join(ROOT, 'build', 'fonts'), join(OUT, 'assets', 'fonts'));
 copyDir(join(ROOT, 'build', 'qms'), join(OUT, 'assets', 'qms'), f => f.endsWith('.json') || (f === 'img' && !QMS_REFERENCE_IMAGES));
 // the Queue Management product page's own stylesheet and script since 2026-12-19 (build/qms-page.mjs)
 copyDir(join(ROOT, 'build', 'qms-page'), join(OUT, 'assets', 'qms-page'));
+// the Nurse Call System product page's own stylesheet and script since 2026-12-22 (build/ncs-page.mjs)
+copyDir(join(ROOT, 'build', 'ncs-page'), join(OUT, 'assets', 'ncs-page'));
 // the Queue Management overview page's own stylesheet and script (build/queue.mjs)
 copyDir(join(ROOT, 'build', 'queue'), join(OUT, 'assets', 'queue'));
 // its second layout (build/hall.mjs)

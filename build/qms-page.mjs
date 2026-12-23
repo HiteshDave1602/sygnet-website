@@ -17,11 +17,12 @@
 import { page } from './layout.mjs';
 import { esc, icon, btn, brochureBtn } from './ui.mjs';
 import { productBySlug, industryBySlug } from './data.mjs';
-import { art, DEFS, qrMini } from './qms-illustrations.mjs';
+import { art, DEFS, qrMini, HALL, hallBg } from './qms-illustrations.mjs';
 
 const SLUG = 'queue-management-system';
 const DEMO = `/contact/?product=${SLUG}`;
-const TAG = '<span class="qp-tag">Illustrative diagram</span>';
+// no "Illustrative diagram" tag on the pictures (2026-12-23, user: removed from every picture on this page)
+const TAG = '';
 const fig = (svg, cls = '') => `<figure class="qp-fig${cls ? ' ' + cls : ''}">${svg}${TAG}</figure>`;
 const ind = s => industryBySlug[s].name;
 
@@ -55,8 +56,9 @@ const WHAT = {
   line: 'It gives every visitor a numbered token, shows on a screen which number each counter is serving, and lets staff call the next number with one press.',
   steps: [
     ['dispenser', 'Take a token', 'Press the button for your service and take your numbered token.', 'Token dispenser printing a numbered paper token'],
-    ['wad1', 'Wait comfortably', 'Sit down and watch the display. Your number will show when it is your turn.', 'LED display showing counter 01 and token A102'],
+    // 2026-12-22, the user: Get called is step 2 and Wait comfortably step 3 (whole cards swapped)
     ['callpad', 'Get called', 'The counter calls the next number. Pro and Enterprise also announce it by voice.', 'Counter calling pad with a two-line screen and keypad'],
+    ['wad1', 'Wait comfortably', 'Sit down and watch the display. Your number will show when it is your turn.', 'LED display showing counter 01 and token A102'],
   ],
 };
 
@@ -420,9 +422,20 @@ const hero = () => `<section class="section qp-hero hero--brand" aria-labelledby
 </div></section>`;
 
 // ---------------------------------------------------------------- 2. what is it: three step cards
+// 2026-12-22: a hands-on demo of the three steps (qms-page.js, "the What is it demo"). The drawings carry only hooks for it
+// (demo: groups and data attributes, the same picture), the list data-qp-demo, each step data-qp-step and its device data-qp-art; every button,
+// hint, the printed paper token and the status line are added by the script.
+// 2026-12-23 (user brief), the waiting hall: the list is one wide panel (a column a zone from 1024px, a zone a row below
+// it, qms-page.css), each step a zone of the hall: its backdrop (hallBg: the door and post, the desk and staff member,
+// the wall plate and chairs with two visitors) with the step's device placed on it in % of the zone (HALL), the step's
+// heading and line under it as its caption. The same static scene without the script and under reduced motion
+const pct = (v, of) => `${+(v / of * 100).toFixed(3)}%`;
+const zone = (a, label, opts) => { const z = HALL.zones[a], [x, y, w, h] = z.dev;
+  return `<figure class="qp-fig qp-hall">${hallBg(a)}${art(a, label, { opts, cls: 'qp-hall__dev', vb: z.vb,
+    style: `left: ${pct(x, z.w)}; top: ${pct(y, HALL.H)}; width: ${pct(w, z.w)}; height: ${pct(h, HALL.H)}` })}${TAG}</figure>`; };
 const what = () => sec('what', 'qp-what', `${sectionHead('what', 'What is a queue management system?', '', WHAT.line)}
-  <ol class="qp-three">${WHAT.steps.map(([a, h, x, alt], i) => `<li><div class="qp-step">
-    ${fig(art(a, `Step ${i + 1}, ${h.toLowerCase()}: ${alt}`, { opts: a === 'wad1' ? { tick: true } : undefined }))}
+  <ol class="qp-three" data-qp-demo>${WHAT.steps.map(([a, h, x, alt], i) => `<li data-qp-step="${i + 1}" data-qp-art="${a}" style="--qp-zw: ${HALL.zones[a].w}"><div class="qp-step">
+    ${zone(a, `Step ${i + 1}, ${h.toLowerCase()}: ${alt}`, a === 'wad1' ? { tick: true, demo: true, bare: true } : a === 'callpad' ? { demo: true, tilt: true } : { demo: true, bare: true })}
     <h3>${num(i + 1)}<span>${esc(h)}</span></h3><p>${esc(x)}</p></div></li>`).join('')}</ol>`);
 
 // ---------------------------------------------------------------- 3. a day at the counter: the live board in the "with" card
@@ -513,7 +526,7 @@ const model = t => { const D = DETAIL[t.id]; return `<section class="qp-model" i
       <p class="qp-model__sum">${esc(D.sub)}</p>
       <p class="qp-model__p">${esc(D.para)}</p>
       </div>
-      <figure class="qp-fig qp-model__art" aria-hidden="true">${art(t.art, `${D.title}, set-up: ${t.artAlt.replace(/^[^:]+: /, '')}`)}${HEAD_LIVE[t.id]()}<span class="qp-tag">Illustrative diagram</span></figure>
+      <figure class="qp-fig qp-model__art" aria-hidden="true">${art(t.art, `${D.title}, set-up: ${t.artAlt.replace(/^[^:]+: /, '')}`)}${HEAD_LIVE[t.id]()}</figure>
     </div>
     <div class="qp-block"><h4 id="${t.id}-how">How it works</h4>${flow(t)}</div>
     <div class="qp-block qp-block--get"><h4 id="${t.id}-get">What you get</h4>${gets(t)}</div>

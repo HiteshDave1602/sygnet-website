@@ -4,6 +4,7 @@ import { SITE, CATALOG, PRODUCTS, INDUSTRIES, SOLUTIONS, SOLUTION_COUNT, SOLUTIO
 import { esc, url, btn, demoBtn, brochureBtn, socialLinks, section, head, card, productGrid, productCard, slot, chipSoon, checks, faq, specs, productLinks, industryLinks, WINDOWS, SCENES, ARROW, WA_ICON, icon, shot, eyebrow, brandTile } from './ui.mjs';
 import { page } from './layout.mjs';
 import { qmsPage } from './qms-page.mjs';   // Queue Management page only
+import { ncsPage } from './ncs-page.mjs';   // Nurse Call System page only (rebuilt 2026-12-22)
 // 2026-12-20: the old Queue Management overview (queue.mjs, /products/queue-management/) is no longer built: that URL
 // redirects to /products/queue-management-system/ (build.mjs REDIRECTS, vercel.json). queue.mjs stays for hall.mjs.
 import { HALL_PATH, hallPage } from './hall.mjs';      // the same product in a second layout (not linked, noindex)
@@ -610,97 +611,10 @@ ${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 }
 
 // ---------------------------------------------------------------- Nurse Call System (p.layout 'ncs')
-// The School Bell & PA page's structure: centred intro (.bintro), the viewer (.bv, bellScript) with three tiers
-// (#plus, #professional, #enterprise; tier cards above the panels; all three panels in the HTML so the page reads in full without script),
-// then typical set-ups, how a call works (.dsteps), shared benefits (.bben), trust as text, and the comparison
-// last (.compare--bell; its column heads open that tier above). Each tier lists its components as small cards,
-// one catalogue picture each (build/tools/cutout_ncs.py). Client rules: no accreditation or compliance claim, set-ups never mapped
-// to a tier, no invented figures. site.css "nurse call page".
-// the viewer's lead device: shown at up to its 2x cut-out size (sources are small catalogue crops)
+// Rebuilt 2026-12-22: the page lives in build/ncs-page.mjs (content from the client document "Nurse Call System Models &
+// Features", every picture drawn in build/ncs-illustrations.mjs, own CSS and script in build/ncs-page/).
+// ncsCap (the viewer lead device size) is still used by the bell and water pages below.
 const ncsCap = id => { const m = SIZE[id]; return `--capw: ${m.w}px; --caph: ${m.h}px`; };
-function ncsPage(p) {
-  const demo = `/contact/?product=${p.slug}`;
-  const M = p.range;
-
-  const intro = `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
-  <p class="eyebrow">${esc(p.eyebrow)}</p>
-  <h1 id="hero-h">${esc(p.h1)}</h1>
-  <p class="t-lead">${esc(p.lead)}</p>
-  <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
-</div></section>`;
-
-  const wired = `<p class="nwire">${icon('cable')}<span>Available in wired and wireless options</span></p>`;
-  const features = `<ul class="nkf">${p.features.map(([ic, t, x]) => `<li><span class="nkf__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`;
-  const part = key => {
-    const [name, img] = p.parts[key];
-    return `<li class="npart"><span class="npart__media">${bellImg(img)}</span><span class="npart__t">${esc(name)}</span></li>`;
-  };
-  const cols = n => (n % 4 === 0 || n === 7 ? 4 : 3);
-  const groups = m => m.groups.map(([label, keys]) => `<h3 class="bv__label">${esc(label)}</h3>
-      <ul class="nparts__grid" style="--n: ${cols(keys.length)}">${keys.map(part).join('')}</ul>`).join('\n      ');
-
-  // the tier's typical set-ups, under its components: cumulative by bed capacity, the first m.setups of the four
-  const setups = m => `<div class="nsetup">
-      <h3 class="bv__label">Typical set-ups</h3>
-      <ul class="nset">${p.setups.slice(0, m.setups).map(([ic, t, beds, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span class="nset__t">${esc(t)}</span><b>${esc(beds)}</b><span class="nset__x">${esc(x)}</span></li>`).join('')}</ul>
-    </div>`;
-  const panel = (m, i) => `<article class="bv__panel${i === 0 ? ' is-active' : ''}" id="${m.id}">
-    <div class="bv__text">
-      <p class="bv__code">${esc(m.code)}</p>
-      <div class="nhead"><h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2><span class="ncap">${icon('bed-double')}${esc(m.beds)}</span></div>
-      <p class="bv__line">${esc(m.line)}</p>
-      ${wired}
-      <h3 class="bv__label">Key features</h3>
-      ${features}
-      <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
-    </div>
-    <div class="bv__media" style="${ncsCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
-    <div class="nparts">
-      ${groups(m)}
-      ${m.note ? `<p class="compare__note">${esc(m.note)}</p>` : ''}
-      ${setups(m)}
-    </div>
-  </article>`;
-  const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
-      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.name)}</span><span class="bv__tcap">${esc(m.beds)}</span></span></a>`;
-  const viewer = `<section class="section bv-sec" id="tiers" aria-label="The three NCS models">
-<div class="wrap"><div class="bv bv--ncs" data-bv>
-  <div class="bv__tabs bv__tabs--3" role="tablist" aria-label="Choose a model" hidden>
-    ${M.map(tab).join('\n    ')}
-  </div>
-  <div class="bv__stage">
-  ${M.map(panel).join('\n  ')}
-  </div>
-</div></div>
-</section>`;
-
-  const how = section({ id: 'how' }, `${head('how', 'How a call works.', 'From the bed to the record.')}
-<ol class="dsteps dsteps--4">${p.how.map(([ic, t, x], k) => `<li><span class="bben__ico">${icon(ic)}</span><span class="dsteps__n">0${k + 1}</span><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`);
-
-  const benefits = section({ id: 'benefits' }, `${head('benefits', 'Benefits on every ward.', 'What the hospital gets from Sygnet nurse call.')}
-<ul class="bben">${p.benefits.map(([ic, t, x, only]) => `<li><span class="bben__ico">${icon(ic)}</span><span><b>${esc(t)}${only ? ` <span class="nonly">${esc(only)}</span>` : ''}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`);
-
-  const trust = section({ id: 'trust', cls: 'trust' }, `${head('trust', 'Hospitals using Sygnet nurse call.')}
-<div class="grid grid--top">
-  <div class="span-7 stack-4">${hospitalList()}<p class="t-small muted">Client list as provided by Sygnet. Logos shown with permission once received.</p></div>
-  <div class="span-4 start-9 stack-4"><h3 class="bv__label">Company credentials</h3>${certBadges()}<p class="t-small muted">As listed in the Sygnet catalog.</p></div>
-</div>`);
-
-  const c = p.compare;
-  const cell = v => v === false
-    ? `<td><span class="dcmp dcmp--n">${icon('minus')}<span>No</span></span></td>`
-    : `<td><span class="dcmp dcmp--y">${icon('check')}<span>${esc(v === true ? 'Yes' : v)}</span></span></td>`;
-  const compare = section({ id: 'compare' }, `${head('compare', 'Compare the three models.', 'Select a model to open it above.')}
-<div class="compare compare--bell compare--ncs" tabindex="0" role="region" aria-labelledby="compare-h"><table>
-<thead><tr><th scope="col">Component</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.name)}</span><span class="cmp-h__name">${esc(m.code)}</span></a></th>`).join('')}</tr></thead>
-<tbody>${c.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
-${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
-${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
-
-  const body = `${intro}\n${viewer}\n${bellScript}\n${how}\n${benefits}\n${trust}\n${compare}`;
-  return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
-    close: { h2: 'See Sygnet nurse call on your ward', line: 'Tell us about your wards and we will walk you through the three models.', label: 'Request a demo', href: demo } });
-}
 
 // ---------------------------------------------------------------- shared by the textile, water and simple pages
 // (born on the old QMS page): icon point lists (.nkf), a phone screen and a window drawn in HTML (untagged)
